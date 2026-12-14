@@ -1,7 +1,7 @@
 @model OxuMen.ViewModels.AdminStudentsViewModel
 
 @{
-    ViewData["Title"] = "All Students";
+    ViewData["Title"] = "Bütün şagirdlər";
 
     var groupOptions = OxuMen.Models.SchoolGroups.All;
 }
@@ -16,21 +16,19 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<h1>All Students</h1>
+<h1>Bütün şagirdlər</h1>
 <p class="text-muted">
-    Every student in the school. Choose a new class and press
-    <strong>Move</strong> to change a student's class; their results move
-    with them.
+    Məktəbdəki bütün şagirdlər. Şagirdin sinfini dəyişmək üçün yeni sinif seçib <strong>Köçür</strong> düyməsini basın; nəticələri də onunla birlikdə köçür.
 </p>
 
 <form asp-controller="Admin"
       asp-action="Students"
       method="get"
       class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <label for="filter-group" class="form-label mb-0">Show class:</label>
+    <label for="filter-group" class="form-label mb-0">Sinfi göstər:</label>
 
     <select id="filter-group" name="group" class="form-select w-auto">
-        <option value="">All classes</option>
+        <option value="">Bütün siniflər</option>
 
         @foreach (var option in groupOptions)
         {
@@ -38,14 +36,14 @@
         }
     </select>
 
-    <button type="submit" class="btn btn-outline-primary">Show</button>
+    <button type="submit" class="btn btn-outline-primary">Göstər</button>
 </form>
 
-<p class="text-muted">Students: @Model.Students.Count</p>
+<p class="text-muted">Şagird sayı: @Model.Students.Count</p>
 
 @if (Model.Students.Count == 0)
 {
-    <div class="alert alert-info">No students here yet.</div>
+    <div class="alert alert-info">Burada hələ şagird yoxdur.</div>
 }
 else
 {
@@ -53,10 +51,10 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Class</th>
-                    <th scope="col">Account</th>
-                    <th scope="col">Move to class</th>
+                    <th scope="col">Ad</th>
+                    <th scope="col">Sinif</th>
+                    <th scope="col">Hesab</th>
+                    <th scope="col">Başqa sinfə köçür</th>
                     <th scope="col"></th>
                 </tr>
             </thead>
@@ -75,7 +73,7 @@ else
                         </td>
 
                         <td>
-                            @(row.UserName ?? "Not signed up")
+                            @(row.UserName ?? "Qeydiyyatdan keçməyib")
                         </td>
 
                         <td>
@@ -90,7 +88,7 @@ else
                                        value="@Model.Group" />
 
                                 <label for="@selectId" class="visually-hidden">
-                                    New class for @row.Student.FirstName
+                                    @row.Student.FirstName üçün yeni sinif
                                 </label>
 
                                 <select id="@selectId"
@@ -104,8 +102,7 @@ else
 
                                 <button type="submit"
                                         class="btn btn-sm btn-outline-primary">
-                                    Move
-                                </button>
+                                    Köçür </button>
                             </form>
                         </td>
 
@@ -114,8 +111,7 @@ else
                                asp-action="Details"
                                asp-route-id="@row.Student.Id"
                                class="btn btn-sm btn-outline-secondary">
-                                View
-                            </a>
+                                Bax </a>
                         </td>
                     </tr>
                 }

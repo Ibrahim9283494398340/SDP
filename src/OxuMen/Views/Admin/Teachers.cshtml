@@ -1,7 +1,7 @@
 @model List<OxuMen.ViewModels.TeacherListItemViewModel>
 
 @{
-    ViewData["Title"] = "Teachers";
+    ViewData["Title"] = "Müəllimlər";
 }
 
 @if (TempData["SuccessMessage"] is string message)
@@ -11,21 +11,20 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1>Teachers</h1>
+        <h1>Müəllimlər</h1>
         <p class="text-muted mb-0">
-            Each teacher only sees the students, tasks and results of their
-            own classes.
+            Hər müəllim yalnız öz siniflərinin şagirdlərini, tapşırıqlarını və nəticələrini görür.
         </p>
     </div>
 
     <a asp-action="CreateTeacher" class="btn btn-primary">
-        Add Teacher
+        Müəllim əlavə et
     </a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">No teachers yet.</div>
+    <div class="alert alert-info">Hələ müəllim yoxdur.</div>
 }
 else
 {
@@ -33,10 +32,10 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">User name</th>
-                    <th scope="col">Classes</th>
-                    <th scope="col">Students</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">İstifadəçi adı</th>
+                    <th scope="col">Siniflər</th>
+                    <th scope="col">Şagirdlər</th>
+                    <th scope="col">Əməliyyatlar</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,8 +47,7 @@ else
                             @if (item.Classes.Count == 0)
                             {
                                 <span class="badge bg-warning text-dark">
-                                    No classes
-                                </span>
+                                    Sinif yoxdur </span>
                             }
                             else
                             {
@@ -65,14 +63,12 @@ else
                                 <a asp-action="EditTeacher"
                                    asp-route-id="@item.User.Id"
                                    class="btn btn-sm btn-outline-primary">
-                                    Classes
-                                </a>
+                                    Siniflər </a>
 
                                 <a asp-action="DeleteTeacher"
                                    asp-route-id="@item.User.Id"
                                    class="btn btn-sm btn-outline-danger">
-                                    Remove
-                                </a>
+                                    Sil </a>
                             </div>
                         </td>
                     </tr>

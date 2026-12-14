@@ -1,14 +1,14 @@
 @model OxuMen.ViewModels.AssessmentPageViewModel
 
 @{
-    ViewData["Title"] = "Assessment History";
+    ViewData["Title"] = "Nəticə tarixçəsi";
 }
 
-<h1>Assessment History</h1>
+<h1>Nəticə tarixçəsi</h1>
 
 <p class="text-muted">
     @Model.Student.FirstName @Model.Student.LastName
-    · Grade @Model.Student.GradeLevel
+    · @AzText.Grade(Model.Student.GradeLevel)
     · @Model.Student.ClassGroup
 </p>
 
@@ -16,22 +16,20 @@
     <a asp-controller="GroupTasks"
        asp-action="Index"
        class="btn btn-primary">
-        Group Tasks
-    </a>
+        Tapşırıqlar </a>
 
     <a asp-controller="StudentPages"
        asp-action="Details"
        asp-route-id="@Model.Student.Id"
        class="btn btn-outline-secondary">
-        Back to Student
+        Şagirdə qayıt
     </a>
 </div>
 
 @if (Model.Assessments.Count == 0)
 {
     <div class="alert alert-info">
-        No assessment results have been recorded for this student.
-        Open a group task to record results.
+        Bu şagird üçün hələ nəticə qeyd edilməyib. Nəticə qeyd etmək üçün sinif tapşırığını açın.
     </div>
 }
 else
@@ -39,20 +37,19 @@ else
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <caption>
-                Reading assessments, newest first. Different texts and
-                conditions may affect the comparability of results.
+                Oxu nəticələri, ən yenisi əvvəldə. Fərqli mətnlər və şərait nəticələrin müqayisəsinə təsir edə bilər.
             </caption>
 
             <thead>
                 <tr>
-                    <th scope="col">Date (UTC)</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Text</th>
-                    <th scope="col">Words/min</th>
-                    <th scope="col">Correct words/min</th>
-                    <th scope="col">Accuracy</th>
-                    <th scope="col">Comprehension</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">Tarix (UTC)</th>
+                    <th scope="col">Növ</th>
+                    <th scope="col">Mətn</th>
+                    <th scope="col">Söz/dəq</th>
+                    <th scope="col">Düzgün söz/dəq</th>
+                    <th scope="col">Düzgünlük</th>
+                    <th scope="col">Anlama</th>
+                    <th scope="col">Əməliyyatlar</th>
                 </tr>
             </thead>
 
@@ -64,27 +61,27 @@ else
                             @assessment.AssessedAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
                         </td>
 
-                        <td>@assessment.Kind</td>
+                        <td>@assessment.Kind.ToAz()</td>
 
                         <td>
                             @assessment.TextReference
                             <small class="d-block text-muted">
-                                Version @assessment.TextVersion
+                                Versiya @assessment.TextVersion
                             </small>
                         </td>
 
                         <td>
-                            @(assessment.WordsPerMinute?.ToString("0.##") ?? "N/A")
+                            @(assessment.WordsPerMinute?.ToString("0.##") ?? "—")
                         </td>
 
                         <td>
-                            @(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "N/A")
+                            @(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "—")
                         </td>
 
                         <td>
                             @(assessment.AccuracyPercentage.HasValue
                                 ? assessment.AccuracyPercentage.Value.ToString("0.##") + "%"
-                                : "N/A")
+                                : "—")
                         </td>
 
                         <td>
@@ -97,7 +94,7 @@ else
                             }
                             else
                             {
-                                <span>Not assessed</span>
+                                <span>Yoxlanılmayıb</span>
                             }
                         </td>
 
@@ -107,7 +104,7 @@ else
                                    asp-action="Details"
                                    asp-route-id="@assessment.Id"
                                    class="btn btn-sm btn-outline-primary">
-                                    View Results
+                                    Nəticəyə bax
                                 </a>
 
                                 @if (assessment.GroupTaskId.HasValue)
@@ -116,7 +113,7 @@ else
                                        asp-action="Details"
                                        asp-route-id="@assessment.GroupTaskId.Value"
                                        class="btn btn-sm btn-outline-success">
-                                        View Task
+                                        Tapşırığa bax
                                     </a>
                                 }
                             </div>

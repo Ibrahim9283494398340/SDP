@@ -39,17 +39,21 @@ public class GroupTaskStudent
 public class GroupTaskRequest
 {
     [Required]
-    [RegularExpression(@"^[1-5][A-D]$", ErrorMessage = "Select a valid group.")]
+    [RegularExpression(@"^[1-5][A-D]$", ErrorMessage = "Düzgün sinif seçin.")]
+    [Display(Name = "Sinif")]
     public string ClassGroup { get; set; } = string.Empty;
 
     [EnumDataType(typeof(AssessmentKind))]
+    [Display(Name = "Qiymətləndirmə növü")]
     public AssessmentKind Kind { get; set; } = AssessmentKind.Initial;
 
     [Required]
     [StringLength(100)]
+    [Display(Name = "Mətnin adı")]
     public string TextReference { get; set; } = string.Empty;
 
     [Required]
     [StringLength(30)]
+    [Display(Name = "Mətnin versiyası")]
     public string TextVersion { get; set; } = "1";
 }

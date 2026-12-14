@@ -1,11 +1,11 @@
 @model OxuMen.Models.StudentRequest
 
 @{
-    ViewData["Title"] = "Edit Student";
+    ViewData["Title"] = "Şagirdə düzəliş";
     var studentId = (Guid)ViewData["StudentId"]!;
 }
 
-<h1>Edit Student</h1>
+<h1>Şagirdə düzəliş</h1>
 
 <div class="row mt-4">
     <div class="col-md-8 col-lg-6">
@@ -17,13 +17,13 @@
             <partial name="_StudentForm" model="Model" />
 
             <button type="submit" class="btn btn-primary">
-                Save Changes
+                Dəyişiklikləri yadda saxla
             </button>
 
             <a asp-action="Details"
                asp-route-id="@studentId"
                class="btn btn-outline-secondary">
-                Cancel
+                Ləğv et
             </a>
         </form>
     </div>

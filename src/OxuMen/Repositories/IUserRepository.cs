@@ -15,8 +15,9 @@ public interface IUserRepository
     Task<bool> AnyTeacherAsync();
 
     // Hashes the password and fills Id, NormalizedUserName,
-    // SecurityStamp and CreatedAtUtc.
-    Task<AppUser> CreateAsync(AppUser user, string password);
+    // SecurityStamp and CreatedAtUtc. A null password makes an account
+    // that can only sign in with Google until a password is set.
+    Task<AppUser> CreateAsync(AppUser user, string? password);
 
     // Also rotates the security stamp, which signs the user out elsewhere.
     Task<AppUser?> SetPasswordAsync(Guid id, string password);
@@ -37,6 +38,21 @@ public interface IUserRepository
 
     // Teacher accounts that have this class, sorted by user name.
     Task<List<AppUser>> GetTeachersForClassAsync(string classGroup);
+
+    // The account linked to this outside sign-in, or null.
+    Task<AppUser?> FindByExternalLoginAsync(string provider, string providerKey);
+
+    Task<ExternalLogin?> GetExternalLoginAsync(Guid userId, string provider);
+
+    // Throws InvalidOperationException when that Google account is already
+    // linked to someone, or this account already has a Google link.
+    Task AddExternalLoginAsync(
+        Guid userId,
+        string provider,
+        string providerKey,
+        string? email);
+
+    Task<bool> RemoveExternalLoginAsync(Guid userId, string provider);
 
     // Replaces the teacher's class list.
     Task SetTeacherClassesAsync(Guid userId, IEnumerable<string> classGroups);

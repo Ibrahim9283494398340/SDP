@@ -1,7 +1,7 @@
 @model OxuMen.ViewModels.MyPageViewModel
 
 @{
-    ViewData["Title"] = "My Page";
+    ViewData["Title"] = "Mənim səhifəm";
 }
 
 @if (TempData["SuccessMessage"] is string message)
@@ -9,29 +9,28 @@
     <div class="alert alert-success" role="status">@message</div>
 }
 
-<h1>Hello, @Model.Student.FirstName!</h1>
+<h1>Salam, @Model.Student.FirstName!</h1>
 
 <p class="text-muted">
     @Model.Student.FirstName @Model.Student.LastName
-    · Grade @Model.Student.GradeLevel
-    · Group @Model.Student.ClassGroup
+    · @AzText.Grade(Model.Student.GradeLevel)
+    · @Model.Student.ClassGroup sinfi
 </p>
 
 <div class="alert alert-light border" style="max-width: 32rem;">
-    <strong>Parent code:</strong>
+    <strong>Valideyn kodu:</strong>
     <span class="font-monospace fs-5 ms-1">@Model.ParentCode</span>
     <div class="small text-muted">
-        Give this code to your parent so they can create a parent account
-        and see your results.
+        Bu kodu valideyninə ver ki, valideyn hesabı yaradıb nəticələrini görə bilsin.
     </div>
 </div>
 
-<h2 class="h4 mt-4">My Reading Tasks</h2>
+<h2 class="h4 mt-4">Oxu tapşırıqlarım</h2>
 
 @if (Model.Tasks.Count == 0)
 {
     <div class="alert alert-info">
-        Your teacher has not given you a reading task yet.
+        Müəllimin sənə hələ oxu tapşırığı verməyib.
     </div>
 }
 else
@@ -40,9 +39,9 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">Text</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">Mətn</th>
+                    <th scope="col">Növ</th>
+                    <th scope="col">Vəziyyət</th>
                     <th scope="col"></th>
                 </tr>
             </thead>
@@ -53,19 +52,19 @@ else
                         <td>
                             @item.Task.TextReference
                             <small class="d-block text-muted">
-                                Version @item.Task.TextVersion
+                                Versiya @item.Task.TextVersion
                             </small>
                         </td>
-                        <td>@item.Task.Kind</td>
+                        <td>@item.Task.Kind.ToAz()</td>
                         <td>
                             @if (item.Assessment is not null)
                             {
-                                <span class="badge bg-success">Done</span>
+                                <span class="badge bg-success">Tamamlanıb</span>
                             }
                             else
                             {
                                 <span class="badge bg-warning text-dark">
-                                    Waiting for your teacher
+                                    Müəllimini gözləyir
                                 </span>
                             }
                         </td>
@@ -76,7 +75,7 @@ else
                                    asp-action="Result"
                                    asp-route-id="@item.Assessment.Id"
                                    class="btn btn-sm btn-outline-primary">
-                                    See My Result
+                                    Nəticəmə bax
                                 </a>
                             }
                         </td>
@@ -87,12 +86,12 @@ else
     </div>
 }
 
-<h2 class="h4 mt-4">My Results</h2>
+<h2 class="h4 mt-4">Nəticələrim</h2>
 
 @if (Model.Assessments.Count == 0)
 {
     <div class="alert alert-info">
-        You have no results yet.
+        Hələ nəticən yoxdur.
     </div>
 }
 else
@@ -100,16 +99,16 @@ else
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <caption>
-                Newest first. Each measure is shown separately.
+                Ən yenisi əvvəldə. Hər göstərici ayrıca verilir.
             </caption>
             <thead>
                 <tr>
-                    <th scope="col">Date (UTC)</th>
-                    <th scope="col">Text</th>
-                    <th scope="col">Words/min</th>
-                    <th scope="col">Correct words/min</th>
-                    <th scope="col">Accuracy</th>
-                    <th scope="col">Comprehension</th>
+                    <th scope="col">Tarix (UTC)</th>
+                    <th scope="col">Mətn</th>
+                    <th scope="col">Söz/dəq</th>
+                    <th scope="col">Düzgün söz/dəq</th>
+                    <th scope="col">Düzgünlük</th>
+                    <th scope="col">Anlama</th>
                     <th scope="col"></th>
                 </tr>
             </thead>
@@ -121,12 +120,12 @@ else
                             @assessment.AssessedAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
                         </td>
                         <td>@assessment.TextReference</td>
-                        <td>@(assessment.WordsPerMinute?.ToString("0.##") ?? "N/A")</td>
-                        <td>@(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "N/A")</td>
+                        <td>@(assessment.WordsPerMinute?.ToString("0.##") ?? "—")</td>
+                        <td>@(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "—")</td>
                         <td>
                             @(assessment.AccuracyPercentage.HasValue
                                 ? assessment.AccuracyPercentage.Value.ToString("0.##") + "%"
-                                : "N/A")
+                                : "—")
                         </td>
                         <td>
                             @if (assessment.ComprehensionTotalQuestions.HasValue)
@@ -138,7 +137,7 @@ else
                             }
                             else
                             {
-                                <span>Not assessed</span>
+                                <span>Yoxlanılmayıb</span>
                             }
                         </td>
                         <td>
@@ -146,8 +145,7 @@ else
                                asp-action="Result"
                                asp-route-id="@assessment.Id"
                                class="btn btn-sm btn-outline-primary">
-                                Details
-                            </a>
+                                Ətraflı </a>
                         </td>
                     </tr>
                 }

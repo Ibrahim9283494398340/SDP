@@ -4,16 +4,21 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OxuMen.Models;
+using OxuMen.Services;
 
 namespace OxuMen.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly AssessmentOverviewService _overview;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(
+        ILogger<HomeController> logger,
+        AssessmentOverviewService overview)
     {
         _logger = logger;
+        _overview = overview;
     }
 
     // "/" lands here: send each role to its own start page.
@@ -27,7 +32,7 @@ public class HomeController : Controller
 
         if (User.IsInRole(AppRoles.Teacher))
         {
-            return RedirectToAction("Index", "StudentPages");
+            return RedirectToAction(nameof(Index));
         }
 
         if (User.IsInRole(AppRoles.Student))
@@ -46,11 +51,11 @@ public class HomeController : Controller
         return RedirectToAction("Login", "Account");
     }
 
-    // Sample teacher dashboard.
+    // Teacher's home page: real numbers from the teacher's own classes.
     [Authorize(Roles = AppRoles.TeacherOrAdmin)]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        return View(await _overview.BuildAsync());
     }
 
     [AllowAnonymous]

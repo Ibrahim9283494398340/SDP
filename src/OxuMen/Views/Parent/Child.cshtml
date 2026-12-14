@@ -7,21 +7,21 @@
 <h1>@Model.Student.FirstName @Model.Student.LastName</h1>
 
 <p class="text-muted">
-    Grade @Model.Student.GradeLevel · Group @Model.Student.ClassGroup
+    @AzText.Grade(Model.Student.GradeLevel) · @Model.Student.ClassGroup sinfi
 </p>
 
 <a asp-controller="Parent"
    asp-action="Index"
    class="btn btn-outline-secondary mb-4">
-    Back to My Children
+    Övladlarıma qayıt
 </a>
 
-<h2 class="h4">Teachers</h2>
+<h2 class="h4">Müəllimlər</h2>
 
 @if (Model.Teachers.Count == 0)
 {
     <div class="alert alert-info">
-        No teacher is assigned to group @Model.Student.ClassGroup yet.
+        @Model.Student.ClassGroup sinfinə hələ müəllim təyin edilməyib.
     </div>
 }
 else
@@ -37,18 +37,18 @@ else
                    asp-route-studentId="@Model.Student.Id"
                    asp-route-otherUserId="@teacher.Id"
                    class="btn btn-sm btn-outline-primary">
-                    Message Teacher
+                    Müəllimə yaz
                 </a>
             </li>
         }
     </ul>
 }
 
-<h2 class="h4">Reading Tasks</h2>
+<h2 class="h4">Oxu tapşırıqları</h2>
 
 @if (Model.Tasks.Count == 0)
 {
-    <div class="alert alert-info">No reading tasks yet.</div>
+    <div class="alert alert-info">Hələ oxu tapşırığı yoxdur.</div>
 }
 else
 {
@@ -56,9 +56,9 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">Text</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">Mətn</th>
+                    <th scope="col">Növ</th>
+                    <th scope="col">Vəziyyət</th>
                 </tr>
             </thead>
             <tbody>
@@ -66,15 +66,15 @@ else
                 {
                     <tr>
                         <td>@item.Task.TextReference</td>
-                        <td>@item.Task.Kind</td>
+                        <td>@item.Task.Kind.ToAz()</td>
                         <td>
                             @if (item.Assessment is not null)
                             {
-                                <span class="badge bg-success">Done</span>
+                                <span class="badge bg-success">Tamamlanıb</span>
                             }
                             else
                             {
-                                <span class="badge bg-warning text-dark">Not done yet</span>
+                                <span class="badge bg-warning text-dark">Hələ edilməyib</span>
                             }
                         </td>
                     </tr>
@@ -84,25 +84,25 @@ else
     </div>
 }
 
-<h2 class="h4">Results and Teacher Notes</h2>
+<h2 class="h4">Nəticələr və müəllim qeydləri</h2>
 
 @if (Model.Assessments.Count == 0)
 {
-    <div class="alert alert-info">No results yet.</div>
+    <div class="alert alert-info">Hələ nəticə yoxdur.</div>
 }
 else
 {
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <caption>Newest first. Each measure is shown separately.</caption>
+            <caption>Ən yenisi əvvəldə. Hər göstərici ayrıca verilir.</caption>
             <thead>
                 <tr>
-                    <th scope="col">Date (UTC)</th>
-                    <th scope="col">Text</th>
-                    <th scope="col">Correct words/min</th>
-                    <th scope="col">Accuracy</th>
-                    <th scope="col">Comprehension</th>
-                    <th scope="col">Teacher note</th>
+                    <th scope="col">Tarix (UTC)</th>
+                    <th scope="col">Mətn</th>
+                    <th scope="col">Düzgün söz/dəq</th>
+                    <th scope="col">Düzgünlük</th>
+                    <th scope="col">Anlama</th>
+                    <th scope="col">Müəllim qeydi</th>
                     <th scope="col"></th>
                 </tr>
             </thead>
@@ -112,11 +112,11 @@ else
                     <tr>
                         <td>@assessment.AssessedAtUtc.ToUniversalTime().ToString("yyyy-MM-dd")</td>
                         <td>@assessment.TextReference</td>
-                        <td>@(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "N/A")</td>
+                        <td>@(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "—")</td>
                         <td>
                             @(assessment.AccuracyPercentage.HasValue
                                 ? assessment.AccuracyPercentage.Value.ToString("0.##") + "%"
-                                : "N/A")
+                                : "—")
                         </td>
                         <td>
                             @if (assessment.ComprehensionTotalQuestions.HasValue)
@@ -128,19 +128,18 @@ else
                             }
                             else
                             {
-                                <span>Not assessed</span>
+                                <span>Yoxlanılmayıb</span>
                             }
                         </td>
                         <td>
-                            @(string.IsNullOrWhiteSpace(assessment.Notes) ? "—" : "Yes")
+                            @(string.IsNullOrWhiteSpace(assessment.Notes) ? "—" : "Var")
                         </td>
                         <td>
                             <a asp-controller="Parent"
                                asp-action="Result"
                                asp-route-id="@assessment.Id"
                                class="btn btn-sm btn-outline-primary">
-                                Details
-                            </a>
+                                Ətraflı </a>
                         </td>
                     </tr>
                 }

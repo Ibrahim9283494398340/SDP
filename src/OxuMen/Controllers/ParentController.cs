@@ -65,8 +65,7 @@ public class ParentController : Controller
             {
                 ModelState.AddModelError(
                     "AddChild.ChildCode",
-                    "That code does not match any student. Check it with " +
-                    "your child or their teacher.");
+                    "Bu kod heç bir şagirdə uyğun gəlmir. Onu övladınızla " + "və ya onun müəllimi ilə yoxlayın.");
             }
         }
 
@@ -81,7 +80,7 @@ public class ParentController : Controller
 
         await _parents.LinkAsync(parentId.Value, studentId.Value);
 
-        TempData["SuccessMessage"] = "Your child was added.";
+        TempData["SuccessMessage"] = "Övladınız əlavə edildi.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -93,7 +92,7 @@ public class ParentController : Controller
 
         if (student is null)
         {
-            return NotFound("Child not found.");
+            return NotFound("Övlad tapılmadı.");
         }
 
         var assessments = await _assessments.GetForStudentAsync(student.Id);
@@ -127,7 +126,7 @@ public class ParentController : Controller
 
         if (assessment is null || student is null)
         {
-            return NotFound("Result not found.");
+            return NotFound("Nəticə tapılmadı.");
         }
 
         return View(new AssessmentPageViewModel

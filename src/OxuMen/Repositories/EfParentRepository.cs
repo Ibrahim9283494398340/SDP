@@ -61,7 +61,7 @@ public class EfParentRepository : IParentRepository
             }
         }
 
-        throw new InvalidOperationException("Could not create a parent code.");
+        throw new InvalidOperationException("Valideyn kodu yaradıla bilmədi.");
     }
 
     public async Task<Guid?> FindStudentByCodeAsync(string code)

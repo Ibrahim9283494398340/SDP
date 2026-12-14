@@ -1,7 +1,7 @@
 @model OxuMen.Models.Student
 
 @{
-    ViewData["Title"] = "Student Details";
+    ViewData["Title"] = "Şagird məlumatları";
     var loginUserName = ViewData["LoginUserName"] as string;
     var parentCode = ViewData["ParentCode"] as string;
     var parents = ViewData["Parents"] as List<OxuMen.Models.AppUser>
@@ -15,7 +15,7 @@
     </div>
 }
 
-<h1>Student Details</h1>
+<h1>Şagird məlumatları</h1>
 
 <div class="card mt-4">
     <div class="card-body">
@@ -24,40 +24,39 @@
         </h2>
 
         <dl class="row">
-            <dt class="col-sm-3">Student ID</dt>
+            <dt class="col-sm-3">Şagird ID</dt>
             <dd class="col-sm-9 text-break">@Model.Id</dd>
 
-            <dt class="col-sm-3">First Name</dt>
+            <dt class="col-sm-3">Ad</dt>
             <dd class="col-sm-9">@Model.FirstName</dd>
 
-            <dt class="col-sm-3">Last Name</dt>
+            <dt class="col-sm-3">Soyad</dt>
             <dd class="col-sm-9">@Model.LastName</dd>
 
-            <dt class="col-sm-3">Grade Level</dt>
+            <dt class="col-sm-3">Sinif səviyyəsi</dt>
             <dd class="col-sm-9">@Model.GradeLevel</dd>
 
-            <dt class="col-sm-3">Class Group</dt>
+            <dt class="col-sm-3">Sinif</dt>
             <dd class="col-sm-9">@Model.ClassGroup</dd>
 
-            <dt class="col-sm-3">Login</dt>
+            <dt class="col-sm-3">Hesab</dt>
             <dd class="col-sm-9">
-                @(loginUserName ?? "Has not created an account yet")
+                @(loginUserName ?? "Hələ hesab yaratmayıb")
             </dd>
 
-            <dt class="col-sm-3">Parent code</dt>
+            <dt class="col-sm-3">Valideyn kodu</dt>
             <dd class="col-sm-9">
                 <span class="font-monospace">@parentCode</span>
                 <div class="small text-muted">
-                    A parent enters this code to create a parent account
-                    linked to this student.
+                    Valideyn bu şagirdə bağlı valideyn hesabı yaratmaq üçün bu kodu daxil edir.
                 </div>
             </dd>
 
-            <dt class="col-sm-3">Parents</dt>
+            <dt class="col-sm-3">Valideynlər</dt>
             <dd class="col-sm-9">
                 @if (parents.Count == 0)
                 {
-                    <span>No parent linked yet</span>
+                    <span>Hələ valideyn bağlanmayıb</span>
                 }
                 else
                 {
@@ -70,14 +69,13 @@
                                asp-route-studentId="@Model.Id"
                                asp-route-otherUserId="@parent.Id"
                                class="btn btn-sm btn-outline-primary ms-2">
-                                Message
-                            </a>
+                                Mesaj yaz </a>
                         </div>
                     }
                 }
             </dd>
 
-            <dt class="col-sm-3">Created (UTC)</dt>
+            <dt class="col-sm-3">Yaradılıb (UTC)</dt>
             <dd class="col-sm-9">
                 @Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")
             </dd>
@@ -88,14 +86,14 @@
                asp-action="Create"
                asp-route-studentId="@Model.Id"
                class="btn btn-success">
-                Add Assessment
+                Nəticə əlavə et
             </a>
 
             <a asp-controller="AssessmentPages"
                asp-action="Index"
                asp-route-studentId="@Model.Id"
                class="btn btn-outline-primary">
-                Assessment History
+                Nəticə tarixçəsi
             </a>
 
             @if (loginUserName is not null)
@@ -104,25 +102,25 @@
                    asp-action="Manage"
                    asp-route-id="@Model.Id"
                    class="btn btn-outline-dark">
-                    Reset Password
+                    Şifrəni yenilə
                 </a>
             }
 
             <a asp-action="Edit"
                asp-route-id="@Model.Id"
                class="btn btn-primary">
-                Edit Student
+                Düzəliş et
             </a>
 
             <a asp-action="Delete"
                asp-route-id="@Model.Id"
                class="btn btn-outline-danger">
-                Delete Student
+                Şagirdi sil
             </a>
 
             <a asp-action="Index"
                class="btn btn-outline-secondary">
-                Back to Students
+                Siniflərə qayıt
             </a>
         </div>
     </div>

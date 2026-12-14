@@ -70,7 +70,7 @@ public class AdminController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.UserName),
-                "That user name is already taken.");
+                "Bu istifadəçi adı artıq tutulub.");
         }
 
         if (!ModelState.IsValid)
@@ -98,7 +98,7 @@ public class AdminController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.UserName),
-                "That user name is already taken.");
+                "Bu istifadəçi adı artıq tutulub.");
 
             return View(new NewTeacherRequest
             {
@@ -110,7 +110,7 @@ public class AdminController : Controller
         await _users.SetTeacherClassesAsync(teacher.Id, request.Classes);
 
         TempData["SuccessMessage"] =
-            $"Teacher \"{teacher.UserName}\" was created.";
+            $"\"{teacher.UserName}\" müəllimi yaradıldı.";
 
         return RedirectToAction(nameof(Teachers));
     }
@@ -122,7 +122,7 @@ public class AdminController : Controller
 
         if (teacher is null)
         {
-            return NotFound("Teacher not found.");
+            return NotFound("Müəllim tapılmadı.");
         }
 
         return View(new EditTeacherViewModel
@@ -146,7 +146,7 @@ public class AdminController : Controller
 
         if (teacher is null)
         {
-            return NotFound("Teacher not found.");
+            return NotFound("Müəllim tapılmadı.");
         }
 
         request.Classes = CleanClasses(request.Classes);
@@ -164,7 +164,7 @@ public class AdminController : Controller
         await _users.SetTeacherClassesAsync(teacher.Id, request.Classes);
 
         TempData["SuccessMessage"] =
-            $"Classes for \"{teacher.UserName}\" were saved.";
+            $"\"{teacher.UserName}\" üçün siniflər yadda saxlanıldı.";
 
         return RedirectToAction(nameof(Teachers));
     }
@@ -176,7 +176,7 @@ public class AdminController : Controller
 
         if (teacher is null)
         {
-            return NotFound("Teacher not found.");
+            return NotFound("Müəllim tapılmadı.");
         }
 
         return View(teacher);
@@ -191,7 +191,7 @@ public class AdminController : Controller
 
         if (teacher is null)
         {
-            return NotFound("Teacher not found.");
+            return NotFound("Müəllim tapılmadı.");
         }
 
         // Students, tasks and results stay; the account and its messages go.
@@ -199,7 +199,7 @@ public class AdminController : Controller
         await _users.DeleteAsync(teacher.Id);
 
         TempData["SuccessMessage"] =
-            $"Teacher \"{teacher.UserName}\" was removed.";
+            $"\"{teacher.UserName}\" müəllimi silindi.";
 
         return RedirectToAction(nameof(Teachers));
     }
@@ -260,14 +260,14 @@ public class AdminController : Controller
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var group = (classGroup ?? string.Empty).Trim().ToUpperInvariant();
 
         if (!SchoolGroups.All.Contains(group))
         {
-            TempData["ErrorMessage"] = "Choose a class from 1A to 5D.";
+            TempData["ErrorMessage"] = "1A–5D arasından sinif seçin.";
 
             return RedirectToAction(nameof(Students), new { group = returnGroup });
         }
@@ -282,8 +282,7 @@ public class AdminController : Controller
             await _students.UpdateAsync(student);
 
             TempData["SuccessMessage"] =
-                $"{student.FirstName} {student.LastName} was moved from " +
-                $"{oldGroup} to {group}.";
+                $"{student.FirstName} {student.LastName} " + $"{oldGroup} sinfindən {group} sinfinə köçürüldü.";
         }
 
         return RedirectToAction(nameof(Students), new { group = returnGroup });

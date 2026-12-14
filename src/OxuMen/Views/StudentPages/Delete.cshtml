@@ -1,11 +1,11 @@
 @model OxuMen.Models.Student
 
 @{
-    ViewData["Title"] = "Delete Student";
+    ViewData["Title"] = "Şagirdi sil";
     var hasAssessments = ViewData["HasAssessments"] is true;
 }
 
-<h1>Delete Student</h1>
+<h1>Şagirdi sil</h1>
 
 <div asp-validation-summary="All"
      class="text-danger"
@@ -19,34 +19,32 @@
         </h2>
 
         <p>
-            Grade @Model.GradeLevel · @Model.ClassGroup
+            @AzText.Grade(Model.GradeLevel) · @Model.ClassGroup
         </p>
 
         @if (hasAssessments)
         {
             <div class="alert alert-warning">
-                This student has recorded assessments and cannot be deleted.
-                Their profile must remain available for assessment history.
+                Bu şagirdin qeyd edilmiş nəticələri var, ona görə silinə bilməz. Nəticə tarixçəsi üçün profil saxlanılmalıdır.
             </div>
 
             <a asp-controller="AssessmentPages"
                asp-action="Index"
                asp-route-studentId="@Model.Id"
                class="btn btn-outline-primary">
-                Assessment History
+                Nəticə tarixçəsi
             </a>
 
             <a asp-action="Details"
                asp-route-id="@Model.Id"
                class="btn btn-secondary">
-                Back to Student
+                Şagirdə qayıt
             </a>
         }
         else
         {
             <div class="alert alert-warning">
-                This will permanently remove the student profile
-                and the student's login, if they have one.
+                Bu, şagird profilini və (varsa) şagirdin hesabını həmişəlik siləcək.
             </div>
 
             <form asp-controller="StudentPages"
@@ -55,13 +53,13 @@
                   method="post">
 
                 <button type="submit" class="btn btn-danger">
-                    Confirm Delete
+                    Silməyi təsdiqlə
                 </button>
 
                 <a asp-action="Details"
                    asp-route-id="@Model.Id"
                    class="btn btn-outline-secondary">
-                    Cancel
+                    Ləğv et
                 </a>
             </form>
         }

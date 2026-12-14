@@ -70,7 +70,7 @@ public class MessagesController : Controller
             if (!userNames.TryGetValue(otherId, out var otherName))
             {
                 otherName = (await _users.GetByIdAsync(otherId))?.UserName
-                    ?? "(removed account)";
+                    ?? "(silinmiş hesab)";
                 userNames[otherId] = otherName;
             }
 
@@ -107,7 +107,7 @@ public class MessagesController : Controller
 
         if (conversation is null)
         {
-            return NotFound("Conversation not found.");
+            return NotFound("Yazışma tapılmadı.");
         }
 
         await _messages.MarkReadAsync(
@@ -130,15 +130,14 @@ public class MessagesController : Controller
 
         if (conversation is null)
         {
-            return NotFound("Conversation not found.");
+            return NotFound("Yazışma tapılmadı.");
         }
 
         if (!conversation.CanSend)
         {
             ModelState.AddModelError(
                 string.Empty,
-                "You can no longer send messages here: the child or the " +
-                "class is not linked to you any more.");
+                "Burada artıq mesaj göndərə bilməzsiniz: uşaq və ya " + "sinif artıq sizə bağlı deyil.");
         }
 
         if (!ModelState.IsValid)

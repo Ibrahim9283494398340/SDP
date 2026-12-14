@@ -1,29 +1,28 @@
 @model OxuMen.ViewModels.ConversationViewModel
 
 @{
-    ViewData["Title"] = $"Messages with {Model.OtherUserName}";
+    ViewData["Title"] = $"{Model.OtherUserName} ilə yazışma";
     var canSend = ViewData["CanSend"] is true;
 }
 
-<h1 class="h3">Messages with @Model.OtherUserName</h1>
+<h1 class="h3">@Model.OtherUserName ilə yazışma</h1>
 
 <p class="text-muted">
-    @(Model.OtherRole == "teacher" ? "Teacher" : "Parent")
-    · about @Model.Student.FirstName @Model.Student.LastName
-    (group @Model.Student.ClassGroup)
+    @(Model.OtherRole == "teacher" ? "Müəllim" : "Valideyn")
+    · mövzu: @Model.Student.FirstName @Model.Student.LastName (@Model.Student.ClassGroup sinfi)
 </p>
 
 <a asp-controller="Messages"
    asp-action="Index"
    class="btn btn-outline-secondary btn-sm mb-3">
-    All Messages
+    Bütün mesajlar
 </a>
 
 <div class="mb-4" style="max-width: 44rem;">
     @if (Model.Messages.Count == 0)
     {
         <div class="alert alert-light border">
-            No messages yet. Write the first one below.
+            Hələ mesaj yoxdur. İlk mesajı aşağıda yazın.
         </div>
     }
 
@@ -35,7 +34,7 @@
             <div class="p-2 rounded border @(mine ? "bg-primary-subtle" : "bg-light")"
                  style="max-width: 80%;">
                 <div class="small text-muted mb-1">
-                    @(mine ? "You" : Model.OtherUserName)
+                    @(mine ? "Siz" : Model.OtherUserName)
                     · @message.SentAtUtc.ToString("yyyy-MM-dd HH:mm") UTC
                 </div>
                 <div style="white-space: pre-wrap;">@message.Body</div>
@@ -65,7 +64,7 @@
                       maxlength="2000"></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">Send</button>
+        <button type="submit" class="btn btn-primary">Göndər</button>
     </form>
 }
 else
@@ -73,8 +72,7 @@ else
     <div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
 
     <div class="alert alert-warning" style="max-width: 44rem;">
-        You can read this conversation, but not reply: the child or the class
-        is no longer linked to you.
+        Bu yazışmanı oxuya bilərsiniz, amma cavab yaza bilməzsiniz: uşaq və ya sinif artıq sizə bağlı deyil.
     </div>
 }
 

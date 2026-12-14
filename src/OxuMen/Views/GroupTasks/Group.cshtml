@@ -2,21 +2,21 @@
 
 @{
     var group = ViewData["GroupName"] as string;
-    ViewData["Title"] = $"Tasks — {group}";
+    ViewData["Title"] = $"Tapşırıqlar — {group}";
 }
 
 <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
-    <h1>Group @group — Tasks</h1>
+    <h1>@group sinfi — Tapşırıqlar</h1>
 
     <div>
         <a asp-action="Index" class="btn btn-outline-secondary">
-            Back to Groups
+            Siniflərə qayıt
         </a>
 
         <a asp-action="Create"
            asp-route-group="@group"
            class="btn btn-primary">
-            Assign Task
+            Tapşırıq ver
         </a>
     </div>
 </div>
@@ -24,7 +24,7 @@
 @if (Model.Count == 0)
 {
     <div class="alert alert-info">
-        No tasks have been assigned to this group.
+        Bu sinfə hələ tapşırıq verilməyib.
     </div>
 }
 else
@@ -33,10 +33,10 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th>Text</th>
-                    <th>Version</th>
-                    <th>Type</th>
-                    <th>Assigned Students</th>
+                    <th>Mətn</th>
+                    <th>Versiya</th>
+                    <th>Növ</th>
+                    <th>Şagird sayı</th>
                     <th></th>
                 </tr>
             </thead>
@@ -46,13 +46,13 @@ else
                     <tr>
                         <td>@task.TextReference</td>
                         <td>@task.TextVersion</td>
-                        <td>@task.Kind</td>
+                        <td>@task.Kind.ToAz()</td>
                         <td>@task.StudentIds.Count</td>
                         <td>
                             <a asp-action="Details"
                                asp-route-id="@task.Id"
                                class="btn btn-sm btn-outline-primary">
-                                View Students
+                                Şagirdlərə bax
                             </a>
                         </td>
                     </tr>

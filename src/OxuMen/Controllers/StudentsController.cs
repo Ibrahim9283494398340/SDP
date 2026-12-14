@@ -41,7 +41,7 @@ public class StudentsController : ControllerBase
 
         if (student is null || !await _classAccess.CanAccessStudentAsync(student))
         {
-            return NotFound(new { message = "Student not found." });
+            return NotFound(new { message = "Şagird tapılmadı." });
         }
 
         return Ok(student);
@@ -81,7 +81,7 @@ public class StudentsController : ControllerBase
 
         if (existing is null || !await _classAccess.CanAccessStudentAsync(existing))
         {
-            return NotFound(new { message = "Student not found." });
+            return NotFound(new { message = "Şagird tapılmadı." });
         }
 
         if (!await _classAccess.CanAccessGroupAsync(request.ClassGroup))
@@ -103,7 +103,7 @@ public class StudentsController : ControllerBase
 
         if (updatedStudent is null)
         {
-            return NotFound(new { message = "Student not found." });
+            return NotFound(new { message = "Şagird tapılmadı." });
         }
 
         return Ok(updatedStudent);

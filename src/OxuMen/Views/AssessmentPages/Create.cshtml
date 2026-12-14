@@ -1,14 +1,75 @@
 @model OxuMen.ViewModels.AssessmentPageViewModel
 
 @{
-    ViewData["Title"] = "Record Results";
+    ViewData["Title"] = "Nəticəni qeyd et";
 }
 
-<h1>Record Results</h1>
+<h1>Nəticəni qeyd et</h1>
 
 <p class="text-muted">
-    Student: @Model.Student.FirstName @Model.Student.LastName
+    Şagird: @Model.Student.FirstName @Model.Student.LastName
 </p>
+
+<div class="row">
+    <div class="col-lg-8">
+        <section class="card mb-4" id="reading-recorder"
+                 data-transcribe-url="@Url.Action("Transcribe", "AssessmentPages", new { studentId = Model.Student.Id, taskId = Model.GroupTaskId })">
+            <div class="card-body">
+                <h2 class="h5">Oxunu səsə yazın</h2>
+                <p class="text-muted small mb-3">
+                    Uşağın ucadan oxusunu yazın (və ya hazır səs faylı seçin). Gemini deyilənləri mətnə çevirir, aşağıdakı söz sayları və müddət avtomatik doldurulur — yadda saxlamazdan əvvəl yoxlayın.
+                </p>
+
+                <div class="mb-3">
+                    <label for="passage-text" class="form-label">
+                        Oxu mətni — istəyə bağlıdır, düzgün sözləri saymaq üçün lazımdır
+                    </label>
+                    <textarea id="passage-text"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Uşağın oxuduğu mətni bura yapışdırın"></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <button type="button" class="btn btn-danger" id="record-start">
+                        ● Yazmağa başla
+                    </button>
+                    <button type="button" class="btn btn-outline-dark" id="record-stop" disabled>
+                        ■ Dayandır
+                    </button>
+                    <span class="font-monospace" id="record-timer">0:00</span>
+                    <span class="text-muted small">və ya</span>
+                    <input type="file" id="record-file" accept="audio/*"
+                           class="form-control form-control-sm w-auto" />
+                </div>
+
+                <audio id="record-playback" controls class="w-100 mb-2 d-none"></audio>
+
+                <button type="button" class="btn btn-primary" id="record-transcribe" disabled>
+                    Mətnə çevir və doldur
+                </button>
+
+                <div id="record-status" class="small mt-2" role="status" aria-live="polite"></div>
+
+                <div id="record-result" class="mt-3 d-none">
+                    <h3 class="h6">Uşağın dedikləri</h3>
+                    <p id="record-transcript" class="border rounded p-2 bg-light"
+                       style="white-space: pre-wrap;"></p>
+
+                    <div id="record-words-block" class="d-none">
+                        <h3 class="h6">
+                            Mətn necə oxunub
+                            <span class="small text-muted fw-normal">
+                                (qırmızı = buraxılıb və ya səhv oxunub)
+                            </span>
+                        </h3>
+                        <p id="record-words" class="border rounded p-2"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
 
 <div class="row">
     <div class="col-lg-8">
@@ -31,15 +92,14 @@
             <div class="alert alert-light border">
                 <strong>@Model.Input.TextReference</strong>
                 <div class="text-muted">
-                    Version @Model.Input.TextVersion
-                    · @Model.Input.Kind
+                    Versiya @Model.Input.TextVersion
+                    · @Model.Input.Kind.ToAz()
                 </div>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Input.AssessedAtUtc" class="form-label">
-                    Assessment Date and Time
-                </label>
+                    Qiymətləndirmə tarixi və vaxtı </label>
 
                 <input asp-for="Input.AssessedAtUtc"
                        type="text"
@@ -49,9 +109,7 @@
                        required />
 
                 <div id="assessment-time-help" class="form-text">
-                    Include the time-zone offset. For example:
-                    2026-10-29T14:30:00+04:00 for Baku.
-                    The time will be saved in UTC.
+                    Vaxt qurşağını da yazın, məsələn Bakı üçün: 2026-10-29T14:30:00+04:00. Vaxt UTC ilə saxlanılır.
                 </div>
 
                 <span asp-validation-for="Input.AssessedAtUtc"
@@ -60,13 +118,11 @@
 
             <fieldset class="border rounded p-3 mb-4">
                 <legend class="float-none w-auto px-2 fs-5">
-                    Reading Results
-                </legend>
+                    Oxu nəticələri </legend>
 
                 <div class="mb-3">
                     <label asp-for="Input.TotalWordsRead" class="form-label">
-                        Total Words Read
-                    </label>
+                        Oxunan sözlərin sayı </label>
 
                     <input asp-for="Input.TotalWordsRead"
                            type="number"
@@ -81,8 +137,7 @@
 
                 <div class="mb-3">
                     <label asp-for="Input.CorrectWordsRead" class="form-label">
-                        Correct Words Read
-                    </label>
+                        Düzgün oxunan sözlərin sayı </label>
 
                     <input asp-for="Input.CorrectWordsRead"
                            type="number"
@@ -97,8 +152,7 @@
 
                 <div>
                     <label asp-for="Input.DurationSeconds" class="form-label">
-                        Duration in Seconds
-                    </label>
+                        Müddət (saniyə) </label>
 
                     <input asp-for="Input.DurationSeconds"
                            type="number"
@@ -115,18 +169,16 @@
 
             <fieldset class="border rounded p-3 mb-4">
                 <legend class="float-none w-auto px-2 fs-5">
-                    Comprehension — Optional
-                </legend>
+                    Anlama — istəyə bağlı </legend>
 
                 <p class="text-muted">
-                    Fill in both fields, or leave both empty.
+                    Hər iki xananı doldurun və ya hər ikisini boş saxlayın.
                 </p>
 
                 <div class="mb-3">
                     <label asp-for="Input.ComprehensionCorrectAnswers"
                            class="form-label">
-                        Correct Answers
-                    </label>
+                        Düzgün cavablar </label>
 
                     <input asp-for="Input.ComprehensionCorrectAnswers"
                            type="number"
@@ -141,8 +193,7 @@
                 <div>
                     <label asp-for="Input.ComprehensionTotalQuestions"
                            class="form-label">
-                        Total Questions
-                    </label>
+                        Sualların sayı </label>
 
                     <input asp-for="Input.ComprehensionTotalQuestions"
                            type="number"
@@ -157,8 +208,7 @@
 
             <div class="mb-3">
                 <label asp-for="Input.Notes" class="form-label">
-                    Teacher Notes — Optional
-                </label>
+                    Müəllimin qeydləri — istəyə bağlı </label>
 
                 <textarea asp-for="Input.Notes"
                           class="form-control"
@@ -170,14 +220,14 @@
             </div>
 
             <button type="submit" class="btn btn-primary">
-                Save Results
+                Nəticəni yadda saxla
             </button>
 
             <a asp-controller="GroupTasks"
                asp-action="Details"
                asp-route-id="@Model.GroupTaskId"
                class="btn btn-outline-secondary">
-                Cancel
+                Ləğv et
             </a>
         </form>
     </div>
@@ -185,4 +235,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/reading-recorder.js" asp-append-version="true"></script>
 }

@@ -88,14 +88,14 @@ public class StudentPagesController : Controller
     {
         if (string.IsNullOrWhiteSpace(group))
         {
-            return NotFound("Group not found.");
+            return NotFound("Sinif tapılmadı.");
         }
 
         group = group.Trim().ToUpperInvariant();
 
         if (!GroupNames.Contains(group))
         {
-            return NotFound("Group not found.");
+            return NotFound("Sinif tapılmadı.");
         }
 
         if (!await _classAccess.CanAccessGroupAsync(group))
@@ -123,7 +123,7 @@ public class StudentPagesController : Controller
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var login = await _userRepository.GetForStudentAsync(id);
@@ -162,7 +162,7 @@ public class StudentPagesController : Controller
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var request = new StudentRequest
@@ -187,7 +187,7 @@ public class StudentPagesController : Controller
 
         if (existingStudent is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         ViewData["StudentId"] = id;
@@ -198,7 +198,7 @@ public class StudentPagesController : Controller
         {
             ModelState.AddModelError(
                 nameof(StudentRequest.ClassGroup),
-                "You can only move students into your own classes.");
+                "Şagirdləri yalnız öz siniflərinizə köçürə bilərsiniz.");
         }
 
         if (!ModelState.IsValid)
@@ -220,10 +220,10 @@ public class StudentPagesController : Controller
 
         if (updatedStudent is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
-        TempData["SuccessMessage"] = "Student updated successfully.";
+        TempData["SuccessMessage"] = "Şagird məlumatları yeniləndi.";
 
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -235,7 +235,7 @@ public class StudentPagesController : Controller
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var assessments = await _assessmentRepository.GetForStudentAsync(id);
@@ -254,7 +254,7 @@ public class StudentPagesController : Controller
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var assessments = await _assessmentRepository.GetForStudentAsync(id);
@@ -265,7 +265,7 @@ public class StudentPagesController : Controller
 
             ModelState.AddModelError(
                 string.Empty,
-                "This student has assessments and cannot be deleted.");
+                "Bu şagirdin nəticələri var, ona görə silinə bilməz.");
 
             return View("Delete", student);
         }
@@ -282,10 +282,10 @@ public class StudentPagesController : Controller
 
         if (!deleted)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
-        TempData["SuccessMessage"] = "Student deleted successfully.";
+        TempData["SuccessMessage"] = "Şagird silindi.";
 
         return GroupNames.Contains(group)
             ? RedirectToAction(nameof(Group), new { group })

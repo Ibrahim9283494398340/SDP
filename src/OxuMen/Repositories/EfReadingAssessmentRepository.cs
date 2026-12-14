@@ -44,7 +44,7 @@ public class EfReadingAssessmentRepository : IReadingAssessmentRepository
                 existing.StudentId == assessment.StudentId))
         {
             throw new InvalidOperationException(
-                "Results have already been recorded for this student and task.");
+                "Bu şagird və tapşırıq üçün nəticə artıq qeyd edilib.");
         }
 
         assessment.Id = Guid.NewGuid();
@@ -62,7 +62,7 @@ public class EfReadingAssessmentRepository : IReadingAssessmentRepository
 
             // The unique index caught two saves for the same student and task.
             throw new InvalidOperationException(
-                "Results have already been recorded for this student and task.",
+                "Bu şagird və tapşırıq üçün nəticə artıq qeyd edilib.",
                 exception);
         }
 

@@ -1,0 +1,162 @@
+@model OxuMen.ViewModels.GoogleRegisterViewModel
+
+@{
+    ViewData["Title"] = "Qeydiyyatı tamamlayın";
+
+    var groups = OxuMen.Models.SchoolGroups.All.Select(
+        group => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        {
+            Value = group,
+            Text = group
+        });
+
+    var studentOpen = Model.Kind != "parent";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-2">Qeydiyyatı tamamlayın</h1>
+        <p class="text-muted mb-4">
+            Google hesabınız
+            @if (!string.IsNullOrEmpty(Model.Email))
+            {
+                <strong>@Model.Email</strong>
+            }
+            hələ heç bir OxuMən hesabı ilə əlaqələndirilməyib.
+        </p>
+
+        <div class="alert alert-light border small">
+            <strong>Müəllimsiniz və ya artıq hesabınız var?</strong> <a asp-controller="Account" asp-action="Login">İstifadəçi adı və şifrə ilə daxil olun</a>, sonra səhifənin yuxarısında <em>Google hesabı</em> bölməsini açıb bu Google hesabını əlaqələndirin.
+        </div>
+
+        <div class="accordion" id="google-signup">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(studentOpen ? "" : "collapsed")"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#google-student"
+                            aria-expanded="@(studentOpen ? "true" : "false")"
+                            aria-controls="google-student">
+                        Mən şagirdəm
+                    </button>
+                </h2>
+
+                <div id="google-student"
+                     class="accordion-collapse collapse @(studentOpen ? "show" : "")"
+                     data-bs-parent="#google-signup">
+                    <div class="accordion-body">
+                        <form asp-controller="Google"
+                              asp-action="RegisterStudent"
+                              method="post">
+
+                            @if (studentOpen)
+                            {
+                                <div asp-validation-summary="All"
+                                     class="text-danger mb-3"
+                                     role="alert"></div>
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="Student.FirstName" class="form-label"></label>
+                                <input asp-for="Student.FirstName"
+                                       class="form-control"
+                                       maxlength="50"
+                                       autocomplete="given-name" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Student.LastName" class="form-label"></label>
+                                <input asp-for="Student.LastName"
+                                       class="form-control"
+                                       maxlength="50"
+                                       autocomplete="family-name" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Student.ClassGroup" class="form-label"></label>
+                                <select asp-for="Student.ClassGroup"
+                                        asp-items="groups"
+                                        class="form-select">
+                                    <option value="">Sinfinizi seçin</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Student.UserName" class="form-label"></label>
+                                <input asp-for="Student.UserName"
+                                       class="form-control"
+                                       autocomplete="username" />
+                                <div class="form-text">
+                                    Bu adı müəlliminiz görür. Hərflər, rəqəmlər, nöqtə, defis və ya alt xətt istifadə edin.
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                Şagird hesabı yarat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(studentOpen ? "collapsed" : "")"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#google-parent"
+                            aria-expanded="@(studentOpen ? "false" : "true")"
+                            aria-controls="google-parent">
+                        Mən valideynəm
+                    </button>
+                </h2>
+
+                <div id="google-parent"
+                     class="accordion-collapse collapse @(studentOpen ? "" : "show")"
+                     data-bs-parent="#google-signup">
+                    <div class="accordion-body">
+                        <p class="text-muted small">
+                            Övladınızın <strong>valideyn kodu</strong> lazımdır. Övladınız onu <em>Mənim səhifəm</em> bölməsində tapa bilər, ya da müəllimindən soruşa bilərsiniz.
+                        </p>
+
+                        <form asp-controller="Google"
+                              asp-action="RegisterParent"
+                              method="post">
+
+                            @if (!studentOpen)
+                            {
+                                <div asp-validation-summary="All"
+                                     class="text-danger mb-3"
+                                     role="alert"></div>
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="Parent.ChildCode" class="form-label"></label>
+                                <input asp-for="Parent.ChildCode"
+                                       class="form-control text-uppercase"
+                                       placeholder="ABCD-1234"
+                                       autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Parent.UserName" class="form-label"></label>
+                                <input asp-for="Parent.UserName"
+                                       class="form-control"
+                                       autocomplete="username" />
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                Valideyn hesabı yarat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-3 small text-muted">
+            Şifrə lazım deyil: Google ilə daxil olacaqsınız. İstəsəniz, sonra <em>Şifrəni dəyiş</em> bölməsində şifrə təyin edə bilərsiniz.
+        </p>
+    </div>
+</div>

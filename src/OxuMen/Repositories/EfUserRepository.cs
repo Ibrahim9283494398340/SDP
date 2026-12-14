@@ -169,12 +169,14 @@ public class EfUserRepository : IUserRepository
             .ToList();
     }
 
-    public async Task<AppUser> CreateAsync(AppUser user, string password)
+    public async Task<AppUser> CreateAsync(AppUser user, string? password)
     {
         user.Id = Guid.NewGuid();
         user.UserName = user.UserName.Trim();
         user.NormalizedUserName = Normalize(user.UserName);
-        user.PasswordHash = PasswordHashing.Hash(password);
+        user.PasswordHash = password is null
+            ? PasswordHashing.NoPassword
+            : PasswordHashing.Hash(password);
         user.SecurityStamp = PasswordHashing.NewSecurityStamp();
         user.CreatedAtUtc = DateTime.UtcNow;
 
@@ -191,7 +193,7 @@ public class EfUserRepository : IUserRepository
             // A unique index caught a duplicate user name or a second
             // login for the same student.
             throw new InvalidOperationException(
-                "That user name is taken, or the student already has a login.",
+                "Bu istifadəçi adı tutulub və ya şagirdin artıq hesabı var.",
                 exception);
         }
 
@@ -228,5 +230,80 @@ public class EfUserRepository : IUserRepository
 
         _db.Users.RemoveRange(users);
         await _db.SaveChangesAsync();
+    }
+
+    public async Task<AppUser?> FindByExternalLoginAsync(
+        string provider,
+        string providerKey)
+    {
+        var userId = await _db.ExternalLogins
+            .AsNoTracking()
+            .Where(login =>
+                login.Provider == provider &&
+                login.ProviderKey == providerKey)
+            .Select(login => (Guid?)login.UserId)
+            .FirstOrDefaultAsync();
+
+        return userId.HasValue ? await GetByIdAsync(userId.Value) : null;
+    }
+
+    public async Task<ExternalLogin?> GetExternalLoginAsync(
+        Guid userId,
+        string provider)
+    {
+        return await _db.ExternalLogins
+            .AsNoTracking()
+            .FirstOrDefaultAsync(login =>
+                login.UserId == userId &&
+                login.Provider == provider);
+    }
+
+    public async Task AddExternalLoginAsync(
+        Guid userId,
+        string provider,
+        string providerKey,
+        string? email)
+    {
+        var login = new ExternalLogin
+        {
+            Provider = provider,
+            ProviderKey = providerKey,
+            UserId = userId,
+            Email = email,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        _db.ExternalLogins.Add(login);
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception)
+        {
+            _db.Entry(login).State = EntityState.Detached;
+
+            throw new InvalidOperationException(
+                "Bu Google hesabı artıq bağlıdır və ya bu hesaba " + "artıq Google hesabı bağlanıb.",
+                exception);
+        }
+    }
+
+    public async Task<bool> RemoveExternalLoginAsync(Guid userId, string provider)
+    {
+        var login = await _db.ExternalLogins
+            .FirstOrDefaultAsync(item =>
+                item.UserId == userId &&
+                item.Provider == provider);
+
+        if (login is null)
+        {
+            return false;
+        }
+
+        _db.ExternalLogins.Remove(login);
+        await _db.SaveChangesAsync();
+
+        return true;
     }
 }

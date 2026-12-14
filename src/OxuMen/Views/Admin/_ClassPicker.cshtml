@@ -2,12 +2,12 @@
 
 @* A grid of check boxes, one per class, grouped by grade. *@
 <fieldset class="border rounded p-3 mb-3">
-    <legend class="float-none w-auto px-2 fs-6">Classes this teacher sees</legend>
+    <legend class="float-none w-auto px-2 fs-6">Müəllimin gördüyü siniflər</legend>
 
     @for (var grade = 1; grade <= 5; grade++)
     {
         <div class="mb-2">
-            <span class="me-2 text-muted">Grade @grade:</span>
+            <span class="me-2 text-muted">@AzText.Grade(grade):</span>
 
             @foreach (var letter in "ABCD")
             {
@@ -28,7 +28,6 @@
     }
 
     <div class="form-text">
-        A teacher with no classes sees no students. Two teachers can share
-        a class.
+        Sinfi olmayan müəllim heç bir şagird görmür. Bir sinfi iki müəllim paylaşa bilər.
     </div>
 </fieldset>

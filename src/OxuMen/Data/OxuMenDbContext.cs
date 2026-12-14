@@ -28,6 +28,8 @@ public class OxuMenDbContext : DbContext
 
     public DbSet<Message> Messages => Set<Message>();
 
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Student>(entity =>
@@ -277,6 +279,34 @@ public class OxuMenDbContext : DbContext
 
             entity.HasIndex(message => message.TeacherUserId);
             entity.HasIndex(message => message.ParentUserId);
+        });
+
+        // Keep in step with UserSetup.EnsureExternalLoginsTableAsync.
+        modelBuilder.Entity<ExternalLogin>(entity =>
+        {
+            entity.ToTable("ExternalLogins");
+            entity.HasKey(login => new { login.Provider, login.ProviderKey });
+
+            entity.Property(login => login.Provider)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(login => login.ProviderKey)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(login => login.Email)
+                .HasMaxLength(320);
+
+            // One Google account per OxuMen account.
+            entity.HasIndex(login => new { login.UserId, login.Provider })
+                .IsUnique();
+
+            // Deleting an account removes its links.
+            entity.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(login => login.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

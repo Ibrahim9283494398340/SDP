@@ -1,7 +1,7 @@
 @model OxuMen.ViewModels.EditTeacherViewModel
 
 @{
-    ViewData["Title"] = "Edit Teacher";
+    ViewData["Title"] = "Müəllimə düzəliş";
 
     var classPicker = new OxuMen.ViewModels.ClassPickerViewModel
     {
@@ -11,7 +11,7 @@
 }
 
 <h1>@Model.UserName</h1>
-<p class="text-muted">Choose the classes this teacher sees.</p>
+<p class="text-muted">Bu müəllimin görəcəyi sinifləri seçin.</p>
 
 <div class="row mt-4">
     <div class="col-lg-8">
@@ -27,11 +27,10 @@
             <partial name="_ClassPicker" model="classPicker" />
 
             <button type="submit" class="btn btn-primary">
-                Save
-            </button>
+                Yadda saxla </button>
 
             <a asp-action="Teachers" class="btn btn-outline-secondary">
-                Cancel
+                Ləğv et
             </a>
         </form>
     </div>

@@ -1,7 +1,7 @@
 @model OxuMen.Models.GroupTaskRequest
 
 @{
-    ViewData["Title"] = "Assign Task";
+    ViewData["Title"] = "Tapşırıq ver";
 
     var allowedGroups = ViewData["AllowedGroups"] as IEnumerable<string>
         ?? Enumerable.Empty<string>();
@@ -14,9 +14,9 @@
         });
 }
 
-<h1>Assign Task</h1>
+<h1>Tapşırıq ver</h1>
 <p class="text-muted">
-    Assign a reading task to the students currently in a group.
+    Sinifdə hazırda olan şagirdlərə oxu tapşırığı verin.
 </p>
 
 <div class="row">
@@ -26,16 +26,16 @@
                  class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="ClassGroup" class="form-label">Group</label>
+                <label asp-for="ClassGroup" class="form-label">Sinif</label>
                 <select asp-for="ClassGroup"
                         asp-items="groups"
                         class="form-select">
-                    <option value="">Select a group</option>
+                    <option value="">Sinif seçin</option>
                 </select>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Kind" class="form-label">Assessment Type</label>
+                <label asp-for="Kind" class="form-label">Qiymətləndirmə növü</label>
                 <select asp-for="Kind"
                         asp-items="Html.GetEnumSelectList<OxuMen.Models.AssessmentKind>()"
                         class="form-select"></select>
@@ -43,26 +43,23 @@
 
             <div class="mb-3">
                 <label asp-for="TextReference" class="form-label">
-                    Text Reference
-                </label>
+                    Mətnin adı </label>
                 <input asp-for="TextReference"
                        class="form-control"
-                       placeholder="For example, reading-text-001" />
+                       placeholder="Məsələn, oxu-metni-001" />
             </div>
 
             <div class="mb-3">
                 <label asp-for="TextVersion" class="form-label">
-                    Text Version
-                </label>
+                    Mətnin versiyası </label>
                 <input asp-for="TextVersion" class="form-control" />
             </div>
 
             <button type="submit" class="btn btn-primary">
-                Assign Task
-            </button>
+                Tapşırıq ver </button>
 
             <a asp-action="Index" class="btn btn-outline-secondary">
-                Cancel
+                Ləğv et
             </a>
         </form>
     </div>

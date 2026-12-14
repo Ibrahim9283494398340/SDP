@@ -69,6 +69,15 @@ public static class PasswordHashing
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 
+    // Stored for accounts made with Google sign-in: matches no password,
+    // so signing in with a password is impossible until one is set.
+    public const string NoPassword = "none";
+
+    public static bool HasPassword(string storedHash)
+    {
+        return storedHash.StartsWith(Algorithm + ".", StringComparison.Ordinal);
+    }
+
     public static void VerifyAgainstDummy(string password)
     {
         Verify(password, DummyHash);

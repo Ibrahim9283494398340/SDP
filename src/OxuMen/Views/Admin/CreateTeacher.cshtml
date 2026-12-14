@@ -1,7 +1,7 @@
 @model OxuMen.Models.NewTeacherRequest
 
 @{
-    ViewData["Title"] = "Add Teacher";
+    ViewData["Title"] = "Müəllim əlavə et";
 
     var classPicker = new OxuMen.ViewModels.ClassPickerViewModel
     {
@@ -10,7 +10,7 @@
     };
 }
 
-<h1>Add Teacher</h1>
+<h1>Müəllim əlavə et</h1>
 
 <div class="row mt-4">
     <div class="col-lg-8">
@@ -46,11 +46,11 @@
             <partial name="_ClassPicker" model="classPicker" />
 
             <button type="submit" class="btn btn-primary">
-                Create Teacher
+                Müəllim yarat
             </button>
 
             <a asp-action="Teachers" class="btn btn-outline-secondary">
-                Cancel
+                Ləğv et
             </a>
         </form>
     </div>

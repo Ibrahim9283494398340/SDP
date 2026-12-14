@@ -1,0 +1,118 @@
+@model OxuMen.ViewModels.AssessmentOverviewViewModel
+
+@{
+    ViewData["Title"] = "Qiymətləndirmə";
+}
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-info" role="status">
+        @message
+    </div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>Qiymətləndirmə</h1>
+        <p class="text-muted mb-0">
+            Siniflərinizdəki bütün şagirdlər, onların son nəticəsi və
+            nəticə gözləyən tapşırıqlar.
+        </p>
+    </div>
+
+    <a asp-controller="GroupTasks"
+       asp-action="Index"
+       class="btn btn-outline-success">
+        Yeni tapşırıq ver
+    </a>
+</div>
+
+@if (Model.Classes.Count == 0)
+{
+    <div class="alert alert-info">
+        Hələ şagird yoxdur. Şagirdlər sinfinizdə öz hesablarını
+        yaratdıqdan sonra burada görünür.
+    </div>
+}
+
+@foreach (var group in Model.Classes)
+{
+    <h2 class="h5 mt-4 mb-3">@group.ClassGroup sinfi</h2>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Şagird</th>
+                    <th scope="col">Nəticə sayı</th>
+                    <th scope="col">Son nəticə (UTC)</th>
+                    <th scope="col">Düzgün söz/dəq</th>
+                    <th scope="col">Düzgünlük</th>
+                    <th scope="col">Nəticə gözləyir</th>
+                    <th scope="col">Tarixçə</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var row in group.Students)
+                {
+                    <tr>
+                        <th scope="row">
+                            @row.Student.FirstName @row.Student.LastName
+                        </th>
+
+                        <td>@row.ResultCount</td>
+
+                        <td>
+                            @if (row.Latest is not null)
+                            {
+                                <a asp-action="Details"
+                                   asp-route-id="@row.Latest.Id">
+                                    @row.Latest.AssessedAtUtc.ToUniversalTime().ToString("yyyy-MM-dd")
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+
+                        <td>@(row.Latest?.CorrectWordsPerMinute?.ToString("0.#") ?? "—")</td>
+
+                        <td>@(row.Latest?.AccuracyPercentage is decimal accuracy ? accuracy.ToString("0.#") + "%" : "—")</td>
+
+                        <td>
+                            @if (row.PendingTasks.Count == 0)
+                            {
+                                <span class="text-muted">Gözləyən yoxdur</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var task in row.PendingTasks)
+                                    {
+                                        <a asp-action="Create"
+                                           asp-route-studentId="@row.Student.Id"
+                                           asp-route-taskId="@task.Id"
+                                           class="btn btn-sm btn-success"
+                                           title="@task.Kind.ToAz() · versiya @task.TextVersion">
+                                            Qeyd et: @task.TextReference
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Index"
+                               asp-route-studentId="@row.Student.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                Bax
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

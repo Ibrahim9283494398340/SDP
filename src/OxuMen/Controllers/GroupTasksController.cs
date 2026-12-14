@@ -43,7 +43,7 @@ public class GroupTasksController : Controller
     {
         if (!SchoolGroups.All.Contains(group))
         {
-            return NotFound("Group not found.");
+            return NotFound("Sinif tapılmadı.");
         }
 
         if (!await _classAccess.CanAccessGroupAsync(group))
@@ -65,7 +65,7 @@ public class GroupTasksController : Controller
     {
         if (group is not null && !SchoolGroups.All.Contains(group))
         {
-            return NotFound("Group not found.");
+            return NotFound("Sinif tapılmadı.");
         }
 
         if (group is not null && !await _classAccess.CanAccessGroupAsync(group))
@@ -92,7 +92,7 @@ public class GroupTasksController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.ClassGroup),
-                "You can only assign tasks to your own classes.");
+                "Yalnız öz siniflərinizə tapşırıq verə bilərsiniz.");
         }
 
         if (!ModelState.IsValid)
@@ -112,7 +112,7 @@ public class GroupTasksController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.ClassGroup),
-                "No students have signed up for this group yet.");
+                "Bu sinifdə hələ qeydiyyatdan keçən şagird yoxdur.");
 
             return View(request);
         }
@@ -126,7 +126,7 @@ public class GroupTasksController : Controller
             StudentIds = studentIds
         });
 
-        TempData["SuccessMessage"] = "Task assigned successfully.";
+        TempData["SuccessMessage"] = "Tapşırıq uğurla verildi.";
 
         return RedirectToAction(nameof(Details), new { id = task.Id });
     }
@@ -139,7 +139,7 @@ public class GroupTasksController : Controller
         // A task for another teacher's class looks the same as a missing one.
         if (task is null || !await _classAccess.CanAccessGroupAsync(task.ClassGroup))
         {
-            return NotFound("Task not found.");
+            return NotFound("Tapşırıq tapılmadı.");
         }
 
         var students = (await _students.GetAllAsync())
@@ -160,7 +160,7 @@ public class GroupTasksController : Controller
             {
                 StudentId = studentId,
                 Name = student is null
-                    ? "Student no longer available"
+                    ? "Şagird artıq mövcud deyil"
                     : $"{student.FirstName} {student.LastName}",
                 IsAvailable = student is not null,
                 Assessment = assessments.FirstOrDefault(

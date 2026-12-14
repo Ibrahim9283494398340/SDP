@@ -34,7 +34,7 @@ public class StudentLoginsController : Controller
         // Only students in the teacher's own classes.
         if (student is null || !await _classAccess.CanAccessStudentAsync(student))
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var login = await _users.GetForStudentAsync(id);
@@ -57,7 +57,7 @@ public class StudentLoginsController : Controller
         // Only students in the teacher's own classes.
         if (student is null || !await _classAccess.CanAccessStudentAsync(student))
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var login = await _users.GetForStudentAsync(id);
@@ -85,7 +85,7 @@ public class StudentLoginsController : Controller
         await _users.SetPasswordAsync(login.Id, request.Password);
 
         TempData["SuccessMessage"] =
-            $"The password for \"{login.UserName}\" was reset.";
+            $"\"{login.UserName}\" üçün şifrə yeniləndi.";
 
         return RedirectToAction("Details", "StudentPages", new { id });
     }

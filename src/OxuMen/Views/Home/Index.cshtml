@@ -1,19 +1,34 @@
-﻿
+﻿@model OxuMen.ViewModels.AssessmentOverviewViewModel
+
 @{
     ViewData["Title"] = "Müəllim Paneli";
 
-    // Demo values from the existing homepage.
-    // These are not yet connected to stored assessment data.
-    var students = new[]
-    {
-        new { Name = "Aylin M.", Speed = 62, Accuracy = 94, Comprehension = 7 },
-        new { Name = "Rashad A.", Speed = 48, Accuracy = 88, Comprehension = 6 },
-        new { Name = "Zahra K.", Speed = 71, Accuracy = 97, Comprehension = 8 },
-        new { Name = "Murad H.", Speed = 36, Accuracy = 82, Comprehension = 4 }
-    };
+    var rows = Model.AllStudents.ToList();
 
-    var averageAccuracy = students.Average(s => s.Accuracy);
-    var averageSpeed = students.Average(s => s.Speed);
+    var latest = rows
+        .Where(row => row.Latest is not null)
+        .Select(row => row.Latest!)
+        .ToList();
+
+    var speeds = latest
+        .Where(result => result.CorrectWordsPerMinute.HasValue)
+        .Select(result => result.CorrectWordsPerMinute!.Value)
+        .ToList();
+
+    var accuracies = latest
+        .Where(result => result.AccuracyPercentage.HasValue)
+        .Select(result => result.AccuracyPercentage!.Value)
+        .ToList();
+
+    var pendingCount = rows.Sum(row => row.PendingTasks.Count);
+
+    var recent = rows
+        .Where(row => row.Latest is not null)
+        .OrderByDescending(row => row.Latest!.AssessedAtUtc)
+        .Take(10)
+        .ToList();
+
+    var roleTag = User.IsInRole(AppRoles.Admin) ? "🛠 Administrator" : "👩‍🏫 Müəllim";
 }
 
 <div class="ox-page-heading">
@@ -22,7 +37,7 @@
         <h1>Xoş gəlmisiniz! 👋</h1>
         <p>Şagirdlərinizin oxu bacarıqlarını izləyin və inkişafına dəstək olun.</p>
     </div>
-    <span class="ox-role-tag">👩‍🏫 Müəllim</span>
+    <span class="ox-role-tag">@roleTag</span>
 </div>
 
 <section class="ox-hero">
@@ -33,8 +48,8 @@
             Oxu sürəti, düzgünlük və anlama bacarıqlarını
             bir yerdən izləyin.
         </p>
-        <a class="ox-hero-button" asp-controller="StudentPages" asp-action="Index">
-            Şagirdlərə bax →
+        <a class="ox-hero-button" asp-controller="AssessmentPages" asp-action="Index">
+            Qiymətləndirməyə keç →
         </a>
     </div>
     <div class="ox-hero-art" aria-hidden="true">
@@ -48,38 +63,38 @@
     <div class="ox-section-heading">
         <div>
             <span class="ox-eyebrow">ÜMUMİ GÖSTƏRİCİLƏR</span>
-            <h2>Sinifin nəticələri</h2>
+            <h2>Siniflərinizin nəticələri</h2>
         </div>
-        <span class="ox-pill">3-cü sinif · Nümunə məlumatlar</span>
+        <span class="ox-pill">@Model.Classes.Count sinif · @Model.TaskCount tapşırıq</span>
     </div>
 
     <div class="ox-stats-grid">
         <article class="ox-stat-card">
             <div class="ox-stat-icon ox-blue">👥</div>
             <span>Şagird sayı</span>
-            <strong>@students.Length</strong>
-            <small>Sinifdəki şagirdlər</small>
+            <strong>@rows.Count</strong>
+            <small>Siniflərinizdəki şagirdlər</small>
         </article>
 
         <article class="ox-stat-card">
             <div class="ox-stat-icon ox-green">📖</div>
             <span>Orta oxu sürəti</span>
-            <strong>@averageSpeed.ToString("0")</strong>
-            <small>Söz / dəqiqə</small>
+            <strong>@(speeds.Count > 0 ? speeds.Average().ToString("0") : "—")</strong>
+            <small>Düzgün söz / dəqiqə (son nəticə)</small>
         </article>
 
         <article class="ox-stat-card">
             <div class="ox-stat-icon ox-purple">🎯</div>
             <span>Orta düzgünlük</span>
-            <strong>@averageAccuracy.ToString("0")%</strong>
+            <strong>@(accuracies.Count > 0 ? accuracies.Average().ToString("0") + "%" : "—")</strong>
             <small>Oxu dəqiqliyi</small>
         </article>
 
         <article class="ox-stat-card">
-            <div class="ox-stat-icon ox-orange">🏆</div>
-            <span>Sinif səviyyəsi</span>
-            <strong>3</strong>
-            <small>İbtidai təhsil</small>
+            <div class="ox-stat-icon ox-orange">⏳</div>
+            <span>Nəticə gözləyir</span>
+            <strong>@pendingCount</strong>
+            <small>Qeyd edilməmiş tapşırıq nəticəsi</small>
         </article>
     </div>
 </section>
@@ -127,7 +142,7 @@
         <div class="ox-section-heading">
             <div>
                 <span class="ox-eyebrow">OXU NƏTİCƏLƏRİ</span>
-                <h2>Şagirdlərin göstəriciləri</h2>
+                <h2>Son nəticələr</h2>
             </div>
         </div>
 
@@ -142,32 +157,51 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var student in students)
+                    @if (recent.Count == 0)
                     {
+                        <tr>
+                            <td colspan="4" class="text-muted">
+                                Hələ heç bir nəticə qeyd edilməyib.
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var row in recent)
+                    {
+                        var result = row.Latest!;
+                        var name = $"{row.Student.FirstName} {row.Student.LastName}".Trim();
+                        var accuracy = result.AccuracyPercentage ?? 0;
+
                         <tr>
                             <td>
                                 <span class="ox-table-avatar">
-                                    @student.Name.Substring(0, 1)
+                                    @(name.Length > 0 ? name.Substring(0, 1) : "?")
                                 </span>
-                                @student.Name
+                                <a asp-controller="AssessmentPages"
+                                   asp-action="Details"
+                                   asp-route-id="@result.Id">@name</a>
                             </td>
-                            <td>@student.Speed söz/dəq</td>
+                            <td>@(result.CorrectWordsPerMinute?.ToString("0") ?? "—") söz/dəq</td>
                             <td>
-                                <div class="ox-progress-value">@student.Accuracy%</div>
+                                <div class="ox-progress-value">@accuracy.ToString("0")%</div>
                                 <div class="ox-progress-track">
                                     <div class="ox-progress-fill"
-                                         style="width: @(student.Accuracy)%"></div>
+                                         style="width: @(Math.Min(accuracy, 100m).ToString("0"))%"></div>
                                 </div>
                             </td>
-                            <td>@student.Comprehension / 10</td>
+                            <td>
+                                @(result.ComprehensionTotalQuestions is int total && total > 0
+                                    ? $"{result.ComprehensionCorrectAnswers ?? 0} / {total}"
+                                    : "—")
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
         <p class="ox-data-note">
-            Bu göstəricilər nümunə məlumatlardır.
-            Nəticələr müəllim tərəfindən qiymətləndirilməlidir.
+            Hər şagirdin son nəticəsi göstərilir. Nəticələri müəllim
+            yoxlayıb təsdiqləyir.
         </p>
     </section>
 
@@ -178,24 +212,24 @@
         <div class="ox-goal-item">
             <span class="ox-goal-number">1</span>
             <div>
-                <strong>Şagird profili</strong>
-                <p>Şagird haqqında məlumat yaradın.</p>
+                <strong>Tapşırıq verin</strong>
+                <p>Sinfə oxu mətni ilə tapşırıq yaradın.</p>
             </div>
         </div>
 
         <div class="ox-goal-item">
             <span class="ox-goal-number">2</span>
             <div>
-                <strong>İlkin qiymətləndirmə</strong>
-                <p>Oxu bacarıqlarını yoxlayın.</p>
+                <strong>Oxunu yazın</strong>
+                <p>Şagirdin oxusunu səsə yazın və mətnə çevirin.</p>
             </div>
         </div>
 
         <div class="ox-goal-item">
             <span class="ox-goal-number">3</span>
             <div>
-                <strong>Fərdi inkişaf planı</strong>
-                <p>Müəllim təsdiqi ilə plan hazırlayın.</p>
+                <strong>Nəticəni yoxlayın</strong>
+                <p>Rəqəmləri yoxlayıb yadda saxlayın.</p>
             </div>
         </div>
 

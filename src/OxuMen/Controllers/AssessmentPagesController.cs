@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OxuMen.Models;
 using OxuMen.Repositories;
+using Microsoft.AspNetCore.RateLimiting;
 using OxuMen.Security;
+using OxuMen.Services;
 using OxuMen.ViewModels;
 
 namespace OxuMen.Controllers;
@@ -16,17 +18,30 @@ public class AssessmentPagesController : Controller
     private readonly IReadingAssessmentRepository _assessments;
     private readonly IGroupTaskRepository _tasks;
     private readonly IClassAccess _classAccess;
+    private readonly ISpeechTranscriber _transcriber;
+    private readonly AssessmentOverviewService _overview;
+    private readonly ILogger<AssessmentPagesController> _logger;
+
+    // Gemini accepts much longer audio; a few minutes of reading is
+    // well under this.
+    private const long MaxAudioBytes = 25 * 1024 * 1024;
 
     public AssessmentPagesController(
         IStudentRepository students,
         IReadingAssessmentRepository assessments,
         IGroupTaskRepository tasks,
-        IClassAccess classAccess)
+        IClassAccess classAccess,
+        ISpeechTranscriber transcriber,
+        AssessmentOverviewService overview,
+        ILogger<AssessmentPagesController> logger)
     {
         _students = students;
         _assessments = assessments;
         _tasks = tasks;
         _classAccess = classAccess;
+        _transcriber = transcriber;
+        _overview = overview;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -34,19 +49,19 @@ public class AssessmentPagesController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest("Invalid student ID.");
+            return BadRequest("Yanlış şagird ID-si.");
         }
 
         if (!studentId.HasValue)
         {
-            return RedirectToAction("Index", "GroupTasks");
+            return View("Overview", await _overview.BuildAsync());
         }
 
         var student = await _students.GetByIdAsync(studentId.Value);
 
         if (student is null || !await _classAccess.CanAccessStudentAsync(student))
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var model = new AssessmentPageViewModel
@@ -63,12 +78,37 @@ public class AssessmentPagesController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest("Invalid student or task ID.");
+            return BadRequest("Yanlış şagird və ya tapşırıq ID-si.");
         }
 
         if (!taskId.HasValue)
         {
-            return RedirectToAction("Index", "GroupTasks");
+            // "Add Assessment" on a student's page: open the task that is
+            // waiting for this student's result, or the Assessments page
+            // when there are several or none.
+            var pupil = await _students.GetByIdAsync(studentId);
+
+            if (pupil is null || !await _classAccess.CanAccessStudentAsync(pupil))
+            {
+                return NotFound("Şagird tapılmadı.");
+            }
+
+            var pending = await _overview.GetPendingTasksAsync(pupil);
+
+            if (pending.Count == 1)
+            {
+                return RedirectToAction(
+                    nameof(Create),
+                    new { studentId, taskId = pending[0].Id });
+            }
+
+            TempData["SuccessMessage"] = pending.Count == 0
+                ? $"{pupil.FirstName} {pupil.LastName} üçün nəticə gözləyən tapşırıq yoxdur. " +
+                  "Əvvəlcə sinfə tapşırıq verin."
+                : $"{pupil.FirstName} {pupil.LastName} üçün bir neçə tapşırıq nəticə gözləyir. " +
+                  "Aşağıdan birini seçin.";
+
+            return RedirectToAction(nameof(Index));
         }
 
         var task = await _tasks.GetByIdAsync(taskId.Value);
@@ -77,14 +117,14 @@ public class AssessmentPagesController : Controller
             !task.StudentIds.Contains(studentId) ||
             !await _classAccess.CanAccessGroupAsync(task.ClassGroup))
         {
-            return NotFound("Student is not assigned to this task.");
+            return NotFound("Şagird bu tapşırığa təyin edilməyib.");
         }
 
         var student = await _students.GetByIdAsync(studentId);
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         var assessments = await _assessments.GetForStudentAsync(studentId);
@@ -109,7 +149,7 @@ public class AssessmentPagesController : Controller
                 Kind = task.Kind,
                 TextReference = task.TextReference,
                 TextVersion = task.TextVersion,
-                AssessedAtUtc = DateTimeOffset.UtcNow
+                AssessedAtUtc = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(4)) // Bakı vaxtı
             }
         };
 
@@ -129,19 +169,19 @@ public class AssessmentPagesController : Controller
             !task.StudentIds.Contains(studentId) ||
             !await _classAccess.CanAccessGroupAsync(task.ClassGroup))
         {
-            return NotFound("Student is not assigned to this task.");
+            return NotFound("Şagird bu tapşırığa təyin edilməyib.");
         }
 
         var student = await _students.GetByIdAsync(studentId);
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         if (request.StudentId != studentId)
         {
-            return BadRequest("Student IDs do not match.");
+            return BadRequest("Şagird ID-ləri uyğun gəlmir.");
         }
 
         request.Kind = task.Kind;
@@ -187,7 +227,7 @@ public class AssessmentPagesController : Controller
             await _assessments.CreateAsync(assessment);
 
             TempData["SuccessMessage"] =
-                "Student results saved successfully.";
+                "Şagirdin nəticəsi uğurla yadda saxlanıldı.";
         }
         catch (InvalidOperationException)
         {
@@ -200,7 +240,7 @@ public class AssessmentPagesController : Controller
             }
 
             TempData["SuccessMessage"] =
-                "Results were already recorded for this student.";
+                "Bu şagird üçün nəticə artıq qeyd edilib.";
         }
 
         return RedirectToAction(
@@ -214,21 +254,21 @@ public class AssessmentPagesController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest("Invalid assessment ID.");
+            return BadRequest("Yanlış nəticə ID-si.");
         }
 
         var assessment = await _assessments.GetByIdAsync(id);
 
         if (assessment is null)
         {
-            return NotFound("Assessment not found.");
+            return NotFound("Nəticə tapılmadı.");
         }
 
         var student = await _students.GetByIdAsync(assessment.StudentId);
 
         if (student is null)
         {
-            return NotFound("Student not found.");
+            return NotFound("Şagird tapılmadı.");
         }
 
         // Visible if the student is in one of the teacher's classes now,
@@ -245,7 +285,7 @@ public class AssessmentPagesController : Controller
 
         if (!canSee)
         {
-            return NotFound("Assessment not found.");
+            return NotFound("Nəticə tapılmadı.");
         }
 
         return View(new AssessmentPageViewModel
@@ -254,5 +294,127 @@ public class AssessmentPagesController : Controller
             GroupTaskId = assessment.GroupTaskId,
             Assessment = assessment
         });
+    }
+
+    // The recording of a child reading, sent from the Record Results page.
+    // Gemini turns it into text; if the teacher pasted the passage, the
+    // words are compared to fill in Total and Correct words. Nothing is
+    // saved here: the teacher checks the numbers and saves the form.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("transcribe")]
+    [RequestSizeLimit(MaxAudioBytes + 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxAudioBytes + 1024 * 1024)]
+    public async Task<IActionResult> Transcribe(
+        Guid studentId,
+        Guid taskId,
+        IFormFile? audio,
+        string? passage,
+        CancellationToken cancellationToken)
+    {
+        var task = await _tasks.GetByIdAsync(taskId);
+
+        if (task is null ||
+            !task.StudentIds.Contains(studentId) ||
+            !await _classAccess.CanAccessGroupAsync(task.ClassGroup))
+        {
+            return NotFound(new { message = "Şagird bu tapşırığa təyin edilməyib." });
+        }
+
+        if (!_transcriber.IsConfigured)
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                new { message = "Nitqin mətnə çevrilməsi hələ qurulmayıb: administratordan " + "Gemini API açarını əlavə etməsini xahiş edin." });
+        }
+
+        if (audio is null || audio.Length == 0)
+        {
+            return BadRequest(new { message = "Səs yazısı alınmadı." });
+        }
+
+        if (audio.Length > MaxAudioBytes)
+        {
+            return BadRequest(new { message = "Səs yazısı çox uzundur." });
+        }
+
+        var mimeType = AudioMimeType(audio.ContentType);
+
+        if (mimeType is null)
+        {
+            return BadRequest(new { message = "Bu səs formatı dəstəklənmir." });
+        }
+
+        if (passage is { Length: > 20000 })
+        {
+            return BadRequest(new { message = "Oxu mətni çox uzundur." });
+        }
+
+        string transcript;
+
+        try
+        {
+            await using var stream = audio.OpenReadStream();
+
+            transcript = await _transcriber.TranscribeAsync(
+                stream,
+                audio.Length,
+                mimeType,
+                cancellationToken);
+        }
+        catch (TranscriptionException exception)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                new { message = exception.Message });
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException or TaskCanceledException &&
+            !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(exception, "Could not reach the Gemini API.");
+
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                new { message = "Gemini ilə əlaqə qurulmadı. İnternet bağlantısını " + "yoxlayıb yenidən cəhd edin." });
+        }
+
+        var score = ReadingScorer.Score(transcript, passage);
+
+        return Ok(new
+        {
+            transcript,
+            spokenWordCount = score.SpokenWordCount,
+            totalWordsRead = score.TotalWordsRead,
+            correctWordsRead = score.CorrectWordsRead,
+            words = score.Words.Select(word => new
+            {
+                text = word.Text,
+                correct = word.Correct
+            })
+        });
+    }
+
+    // The browser's recording type, mapped to one Gemini accepts
+    // ("audio/webm;codecs=opus" -> "audio/webm", Safari's mp4 -> m4a).
+    private static string? AudioMimeType(string? contentType)
+    {
+        var type = (contentType ?? string.Empty)
+            .Split(';')[0]
+            .Trim()
+            .ToLowerInvariant();
+
+        return type switch
+        {
+            "audio/webm" or "video/webm" => "audio/webm",
+            "audio/ogg" => "audio/ogg",
+            "audio/opus" => "audio/opus",
+            "audio/wav" or "audio/x-wav" or "audio/wave" => "audio/wav",
+            "audio/mpeg" or "audio/mp3" => "audio/mp3",
+            "audio/mp4" or "audio/m4a" or "audio/x-m4a" => "audio/m4a",
+            "audio/aac" => "audio/aac",
+            "audio/flac" => "audio/flac",
+            _ => null
+        };
     }
 }

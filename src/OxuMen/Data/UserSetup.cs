@@ -126,6 +126,28 @@ public static class UserSetup
             """);
     }
 
+    // Links between accounts and Google sign-ins.
+    public static async Task EnsureExternalLoginsTableAsync(OxuMenDbContext db)
+    {
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "ExternalLogins" (
+                "Provider" TEXT NOT NULL,
+                "ProviderKey" TEXT NOT NULL,
+                "UserId" TEXT NOT NULL,
+                "Email" TEXT NULL,
+                "CreatedAtUtc" TEXT NOT NULL,
+                CONSTRAINT "PK_ExternalLogins" PRIMARY KEY ("Provider", "ProviderKey"),
+                CONSTRAINT "FK_ExternalLogins_Users_UserId" FOREIGN KEY ("UserId")
+                    REFERENCES "Users" ("Id") ON DELETE CASCADE
+            );
+            """);
+
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_ExternalLogins_UserId_Provider"
+                ON "ExternalLogins" ("UserId", "Provider");
+            """);
+    }
+
     // 1. Creates an admin account when there is none, so someone can sign
     //    in and set up teachers. Password from Seed:AdminPassword, or a
     //    random one printed once in the log.

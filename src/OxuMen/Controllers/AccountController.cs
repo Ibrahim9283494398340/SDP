@@ -27,11 +27,18 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl)
+    public IActionResult Login(string? returnUrl, string? google)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Start", "Home");
+        }
+
+        if (google == "failed")
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Google ilə giriş tamamlanmadı. Yenidən cəhd edin və ya " + "istifadəçi adı və şifrə ilə daxil olun.");
         }
 
         return View(new LoginRequest { ReturnUrl = returnUrl });
@@ -69,7 +76,7 @@ public class AccountController : Controller
             // Same message either way, so user names cannot be probed.
             ModelState.AddModelError(
                 string.Empty,
-                "Incorrect user name or password.");
+                "İstifadəçi adı və ya şifrə yanlışdır.");
 
             request.Password = string.Empty;
             return View(request);
@@ -121,7 +128,7 @@ public class AccountController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.ClassGroup),
-                "Choose your class.");
+                "Sinfinizi seçin.");
         }
 
         if (ModelState.IsValid &&
@@ -129,7 +136,7 @@ public class AccountController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.UserName),
-                "That user name is already taken. Try another one.");
+                "Bu istifadəçi adı artıq tutulub. Başqasını yoxlayın.");
         }
 
         if (!ModelState.IsValid)
@@ -167,7 +174,7 @@ public class AccountController : Controller
 
             ModelState.AddModelError(
                 nameof(request.UserName),
-                "That user name is already taken. Try another one.");
+                "Bu istifadəçi adı artıq tutulub. Başqasını yoxlayın.");
 
             return View(KeepNonSecretFields(request));
         }
@@ -176,7 +183,7 @@ public class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             AppClaims.CreatePrincipal(user));
 
-        TempData["SuccessMessage"] = "Your account was created. Welcome!";
+        TempData["SuccessMessage"] = "Hesabınız yaradıldı. Xoş gəlmisiniz!";
 
         return RedirectToAction("Index", "My");
     }
@@ -216,14 +223,13 @@ public class AccountController : Controller
             {
                 ModelState.AddModelError(
                     nameof(request.ChildCode),
-                    "That code does not match any student. Check it with " +
-                    "your child or their teacher.");
+                    "Bu kod heç bir şagirdə uyğun gəlmir. Onu övladınızla " + "və ya onun müəllimi ilə yoxlayın.");
             }
             else if (await _users.UserNameExistsAsync(request.UserName))
             {
                 ModelState.AddModelError(
                     nameof(request.UserName),
-                    "That user name is already taken. Try another one.");
+                    "Bu istifadəçi adı artıq tutulub. Başqasını yoxlayın.");
             }
         }
 
@@ -252,7 +258,7 @@ public class AccountController : Controller
         {
             ModelState.AddModelError(
                 nameof(request.UserName),
-                "That user name is already taken. Try another one.");
+                "Bu istifadəçi adı artıq tutulub. Başqasını yoxlayın.");
 
             return View(new ParentRegisterRequest
             {
@@ -267,7 +273,7 @@ public class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             AppClaims.CreatePrincipal(parent));
 
-        TempData["SuccessMessage"] = "Your parent account was created.";
+        TempData["SuccessMessage"] = "Valideyn hesabınız yaradıldı.";
 
         return RedirectToAction("Index", "Parent");
     }
@@ -303,8 +309,19 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult ChangePassword()
+    public async Task<IActionResult> ChangePassword()
     {
+        var userId = User.GetUserId();
+        var user = userId.HasValue ? await _users.GetByIdAsync(userId.Value) : null;
+
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        // Accounts made with Google have no password yet: they set one.
+        ViewData["HasPassword"] = PasswordHashing.HasPassword(user.PasswordHash);
+
         return View(new ChangePasswordRequest());
     }
 
@@ -322,12 +339,20 @@ public class AccountController : Controller
             return Challenge();
         }
 
-        if (ModelState.IsValid &&
+        var hasPassword = PasswordHashing.HasPassword(user.PasswordHash);
+        ViewData["HasPassword"] = hasPassword;
+
+        if (!hasPassword)
+        {
+            // Nothing to confirm: the account was made with Google.
+            ModelState.Remove(nameof(request.CurrentPassword));
+        }
+        else if (ModelState.IsValid &&
             !PasswordHashing.Verify(request.CurrentPassword, user.PasswordHash))
         {
             ModelState.AddModelError(
                 nameof(request.CurrentPassword),
-                "The current password is incorrect.");
+                "Hazırkı şifrə yanlışdır.");
         }
 
         if (!ModelState.IsValid)
@@ -348,7 +373,9 @@ public class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             AppClaims.CreatePrincipal(updated));
 
-        TempData["SuccessMessage"] = "Your password was changed.";
+        TempData["SuccessMessage"] = hasPassword
+            ? "Şifrəniz dəyişdirildi."
+            : "Şifrəniz təyin edildi. İndi onunla da daxil ola bilərsiniz.";
 
         return RedirectToAction("Start", "Home");
     }

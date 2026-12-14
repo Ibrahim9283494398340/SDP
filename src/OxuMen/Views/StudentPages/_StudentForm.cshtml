@@ -13,8 +13,7 @@
 
 <div class="mb-3">
     <label asp-for="FirstName" class="form-label">
-        First Name
-    </label>
+        Ad </label>
 
     <input asp-for="FirstName"
            class="form-control"
@@ -27,8 +26,7 @@
 
 <div class="mb-3">
     <label asp-for="LastName" class="form-label">
-        Last Name
-    </label>
+        Soyad </label>
 
     <input asp-for="LastName"
            class="form-control"
@@ -41,15 +39,14 @@
 
 <div class="mb-3">
     <label asp-for="GradeLevel" class="form-label">
-        Grade Level
-    </label>
+        Sinif səviyyəsi </label>
 
     <select asp-for="GradeLevel" class="form-select">
-        <option value="0">Select a grade</option>
+        <option value="0">Sinif səviyyəsini seçin</option>
 
         @for (var grade = 1; grade <= 5; grade++)
         {
-            <option value="@grade">Grade @grade</option>
+            <option value="@grade">@AzText.Grade(grade)</option>
         }
     </select>
 
@@ -59,18 +56,17 @@
 
 <div class="mb-3">
     <label asp-for="ClassGroup" class="form-label">
-        Class Group
-    </label>
+        Sinif </label>
 
     <select asp-for="ClassGroup"
             class="form-select"
             aria-describedby="class-group-help"
             required>
-        <option value="">Select a class group</option>
+        <option value="">Sinif seçin</option>
 
         @foreach (var grade in allowedGroups.GroupBy(group => group[0]))
         {
-            <optgroup label="Grade @grade.Key">
+            <optgroup label="@AzText.Grade(grade.Key)">
                 @foreach (var group in grade)
                 {
                     <option value="@group">@group</option>
@@ -80,7 +76,7 @@
     </select>
 
     <div id="class-group-help" class="form-text">
-        Choose a group matching the selected grade.
+        Seçdiyiniz səviyyəyə uyğun sinif seçin.
     </div>
 
     <span asp-validation-for="ClassGroup"

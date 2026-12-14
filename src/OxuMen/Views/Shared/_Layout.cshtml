@@ -86,7 +86,7 @@
                        asp-area=""
                        asp-controller="StudentPages"
                        asp-action="Index">
-                        <span>👥</span> Qruplar
+                        <span>👥</span> Siniflər
                     </a>
 
                     <a class="ox-nav-link @(controller == "GroupTasks" ? "ox-active" : "")"
@@ -187,6 +187,13 @@
                            asp-controller="Account"
                            asp-action="ChangePassword">
                             Şifrəni dəyiş
+                        </a>
+
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-area=""
+                           asp-controller="Google"
+                           asp-action="Manage">
+                            Google hesabı
                         </a>
 
                         <form asp-area=""

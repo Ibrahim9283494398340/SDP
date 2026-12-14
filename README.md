@@ -93,6 +93,101 @@ chooses **Reset Password**. Resetting a password, or a student changing
 their own, signs that account out everywhere else. Deleting a student also
 deletes their account.
 
+## Sign in with Google
+
+The sign-in page shows **Sign in with Google** once a Google client ID and
+secret are set (otherwise the button is hidden).
+
+- A Google account that is **linked** to an OxuMen account signs straight in.
+- The first time, a **student** makes their account there (name, class,
+  user name; no password needed). A **parent** does the same with their
+  child's parent code.
+- **Teachers, admins** and anyone who already has an account sign in with
+  their password once, then open **Google hesabı** at the top of the page
+  and press **Link Google account**. Teacher accounts are still only made
+  by the admin.
+- Accounts are matched by Google's permanent account ID, not the e-mail
+  address. Links are kept in the `ExternalLogins` table (added on startup).
+- Someone who signed up with Google has no password; they can set one under
+  **Şifrəni dəyiş**, and only then remove the Google link.
+
+### Setting it up
+
+1. In the Google Cloud Console, open *APIs & Services → OAuth consent
+   screen* and set up the app (External, with your e-mail as a test user
+   while testing).
+2. Under *Credentials*, create an **OAuth client ID** of type *Web
+   application* and add these **Authorized redirect URIs**:
+   - `http://localhost:5123/signin-google`
+   - `https://localhost:7270/signin-google`
+   - `https://<your-site>/signin-google` for the real site
+3. Give the app the ID and secret (not in a file in the repository):
+
+```
+cd src/OxuMen
+dotnet user-secrets set "Authentication:Google:ClientId" "....apps.googleusercontent.com"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "GOCSPX-..."
+```
+
+or use the environment variables `Authentication__Google__ClientId` and
+`Authentication__Google__ClientSecret`.
+
+Children's personal Google accounts (Family Link) and school Google
+accounts may only be allowed to sign in to other apps if a parent or the
+school's Google admin allows it.
+
+## Speech-to-text for reading (Gemini)
+
+On **Record Results** (open a task, then a student) a teacher can record
+the child reading aloud, or choose a recording made elsewhere (for example
+on a phone), and press **Transcribe and fill in**:
+
+1. The recording goes to the server, which sends it to the Gemini API
+   (`gemini-3.5-transcribe`, **verbatim** mode, Azerbaijani `az-AZ`) and
+   deletes the uploaded file at Google afterwards. Nothing is stored in
+   our database.
+2. The transcript is shown. If the teacher pasted the **passage text**,
+   the spoken words are lined up with the passage: *Total Words Read* is
+   how far the child got, *Correct Words Read* how many of those passage
+   words were read right, and missed or wrong words are shown in red.
+   Repeats and self-corrections are not counted as errors.
+3. *Duration* is the length of the recording. The teacher checks the
+   numbers (and trims the duration if the recording started early) and
+   saves as before.
+
+### Setting it up
+
+Get an API key from Google AI Studio and give it to the app without
+putting it in a file in the repository:
+
+```
+cd src/OxuMen
+dotnet user-secrets set "Gemini:ApiKey" "your-key"
+```
+
+or set the environment variable `Gemini__ApiKey`. Without a key the
+button shows "Speech-to-text is not set up yet".
+
+Other settings in the `Gemini` section of `appsettings.json`:
+
+| Setting        | Default                 | Meaning |
+|----------------|-------------------------|---------|
+| `Model`        | `gemini-3.5-transcribe` | Any Gemini model that takes audio. A general model (e.g. `gemini-3.5-flash`) is asked for a verbatim transcript with a prompt instead. |
+| `LanguageCode` | `az-AZ`                 | Language the children read in; empty = detect automatically. |
+
+Each teacher can transcribe up to 20 recordings a minute.
+
+The browser only allows the microphone on `https://` addresses and on
+`localhost`.
+
+**Before real use with children:** the Gemini API's additional terms say
+it must not be used in a site that is directed at, or likely to be used
+by, people under 18. Students sign in to OxuMen, so check this with the
+team or supervisor (Gemini through Google Cloud's Vertex AI is under
+different terms). Also, on the free tier Google may use what it receives
+to improve its products; a billed project does not. These are recordings
+of children's voices, so the school's consent rules apply too.
+
 ## Run
 
 ```

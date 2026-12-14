@@ -78,7 +78,7 @@ public class MyController : Controller
         // Someone else's result looks exactly like a missing one.
         if (assessment is null || assessment.StudentId != student.Id)
         {
-            return NotFound("Result not found.");
+            return NotFound("Nəticə tapılmadı.");
         }
 
         return View(new AssessmentPageViewModel

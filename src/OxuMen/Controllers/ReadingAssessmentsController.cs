@@ -45,7 +45,7 @@ public class ReadingAssessmentsController : ControllerBase
         if (assessment is null ||
             await GetAccessibleStudentAsync(assessment.StudentId) is null)
         {
-            return NotFound(new { message = "Assessment not found." });
+            return NotFound(new { message = "Nəticə tapılmadı." });
         }
 
         return Ok(assessment);
@@ -59,7 +59,7 @@ public class ReadingAssessmentsController : ControllerBase
 
         if (student is null)
         {
-            return NotFound(new { message = "Student not found." });
+            return NotFound(new { message = "Şagird tapılmadı." });
         }
 
         var assessments =
@@ -76,7 +76,7 @@ public class ReadingAssessmentsController : ControllerBase
 
         if (student is null)
         {
-            return NotFound(new { message = "Student not found." });
+            return NotFound(new { message = "Şagird tapılmadı." });
         }
 
         var assessment = new ReadingAssessment

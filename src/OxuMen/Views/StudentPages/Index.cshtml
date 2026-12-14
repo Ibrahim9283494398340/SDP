@@ -1,7 +1,7 @@
 @model System.Collections.Generic.Dictionary<string, int>
 
 @{
-    ViewData["Title"] = "Groups";
+    ViewData["Title"] = "Siniflər";
 }
 
 @if (TempData["SuccessMessage"] is string message)
@@ -12,21 +12,20 @@
 }
 
 <div class="mb-4">
-    <h1>Groups</h1>
-    <p class="text-muted">Select a group to view its students.</p>
+    <h1>Siniflər</h1>
+    <p class="text-muted">Şagirdlərinə baxmaq üçün sinif seçin.</p>
 </div>
 
 @if (Model.Count == 0)
 {
     <div class="alert alert-info">
-        You have no classes yet. Ask the administrator to assign your
-        classes to you.
+        Hələ sinfiniz yoxdur. Administratordan siniflərinizi sizə təyin etməsini xahiş edin.
     </div>
 }
 
 @foreach (var grade in Model.Keys.GroupBy(group => group[0]))
 {
-    <h2 class="h5 mb-3">Grade @grade.Key</h2>
+    <h2 class="h5 mb-3">@AzText.Grade(grade.Key)</h2>
 
     <div class="row g-3 mb-4">
         @foreach (var groupName in grade)
@@ -39,7 +38,7 @@
                     <div class="card-body text-center py-4">
                         <h3 class="h2 text-primary">@groupName</h3>
                         <p class="text-muted mb-0">
-                            Students: @Model[groupName]
+                            Şagird: @Model[groupName]
                         </p>
                     </div>
                 </a>

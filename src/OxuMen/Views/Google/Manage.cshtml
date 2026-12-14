@@ -1,0 +1,65 @@
+@model OxuMen.ViewModels.GoogleManageViewModel
+
+@{
+    ViewData["Title"] = "Google ilə giriş";
+}
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<h1>Google ilə giriş</h1>
+
+<div class="row mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Link is not null)
+                {
+                    <p>
+                        Bu hesab <strong>@(Model.Link.Email ?? "Google hesabı")</strong> ilə əlaqələndirilib. Giriş səhifəsində <em>Google ilə daxil ol</em> düyməsindən istifadə edə bilərsiniz.
+                    </p>
+
+                    @if (Model.HasPassword)
+                    {
+                        <form asp-controller="Google" asp-action="Unlink" method="post">
+                            <button type="submit" class="btn btn-outline-danger">
+                                Google hesabını ayır
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">
+                            Google hazırda yeganə giriş üsulunuzdur. Onu ayırmaq üçün əvvəlcə <a asp-controller="Account" asp-action="ChangePassword">şifrə təyin edin</a>.
+                        </p>
+                    }
+                }
+                else if (!Model.GoogleAvailable)
+                {
+                    <p class="text-muted mb-0">
+                        Bu serverdə Google ilə giriş hələ qurulmayıb.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        Şifrə yazmadan daxil olmaq üçün Google hesabınızı əlaqələndirin.
+                    </p>
+
+                    <form asp-controller="Google" asp-action="Link" method="post">
+                        <button type="submit" class="btn btn-primary">
+                            Google hesabını əlaqələndir
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

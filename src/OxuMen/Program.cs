@@ -1,15 +1,29 @@
+using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using OxuMen.Data;
 using OxuMen.Repositories;
 using OxuMen.Security;
+using OxuMen.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+// Numbers and dates are always read and written with "." as the decimal
+// separator, whatever language the server or browser is set to (an
+// Azerbaijani or Russian system uses "," and would break "0.01").
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+
+builder.Services.AddControllersWithViews(options =>
+{
+    // Validation and model-binding messages in Azerbaijani.
+    options.ModelMetadataDetailsProviders.Add(new AzValidationMetadataProvider());
+    AzModelBindingMessages.Apply(options);
+});
 
 // SQLite database in App_Data, next to the old JSON files.
 var dataDirectory = Path.Combine(
@@ -44,15 +58,28 @@ builder.Services.AddScoped<IMessageRepository, EfMessageRepository>();
 // Which classes the signed-in teacher may see.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IClassAccess, ClassAccess>();
+builder.Services.AddScoped<AssessmentOverviewService>();
+
+// Speech-to-text for children's reading, with the Gemini API.
+// The key comes from user-secrets or the Gemini__ApiKey environment
+// variable, never from a file in the repository.
+builder.Services.Configure<GeminiOptions>(
+    builder.Configuration.GetSection("Gemini"));
+
+builder.Services.AddHttpClient<ISpeechTranscriber, GeminiTranscriber>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(3);
+});
 
 // Sign-in with a cookie. API calls get 401/403 instead of a redirect
 // to the login page.
 static bool IsApiRequest(HttpRequest request) =>
     request.Path.StartsWithSegments("/api");
 
-builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+var authentication = builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+
+authentication.AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
         options.LogoutPath = "/Account/Logout";
@@ -97,6 +124,47 @@ builder.Services
         };
     });
 
+// "Sign in with Google", only when a client ID and secret are set (from
+// user-secrets or the Authentication__Google__ClientId / ClientSecret
+// environment variables). Google's answer is first kept in a short-lived
+// cookie; GoogleController then signs in to the linked OxuMen account.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(googleClientId) &&
+    !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authentication.AddCookie(GoogleSignIn.ExternalScheme, options =>
+    {
+        options.Cookie.Name = "OxuMen.External";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+        options.SlidingExpiration = false;
+    });
+
+    authentication.AddGoogle(GoogleSignIn.Scheme, options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.SignInScheme = GoogleSignIn.ExternalScheme;
+        options.CallbackPath = "/signin-google";
+
+        // Google answers with a normal redirect, so Lax works and also
+        // lets sign-in work on http://localhost.
+        options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+
+        // "Cancel" on Google's page, or any other failure: back to the
+        // sign-in page with a message instead of an error page.
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.Response.Redirect("/Account/Login?google=failed");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
+}
+
 builder.Services.AddAuthorization(options =>
 {
     // Every page needs a signed-in user unless it is marked
@@ -120,6 +188,17 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+
+    // Each transcription costs Gemini usage: 20 a minute per teacher.
+    options.AddPolicy("transcribe", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.Identity?.Name ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 var app = builder.Build();
@@ -135,6 +214,7 @@ using (var scope = app.Services.CreateScope())
     await UserSetup.EnsureUsersTableAsync(db);
     await UserSetup.EnsureTeacherClassesTableAsync(db);
     await UserSetup.EnsureParentTablesAsync(db);
+    await UserSetup.EnsureExternalLoginsTableAsync(db);
 
     await JsonDataImporter.ImportAsync(
         db,
@@ -153,6 +233,13 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture),
+    SupportedCultures = new[] { CultureInfo.InvariantCulture },
+    SupportedUICultures = new[] { CultureInfo.InvariantCulture }
+});
 
 app.UseStaticFiles();
 

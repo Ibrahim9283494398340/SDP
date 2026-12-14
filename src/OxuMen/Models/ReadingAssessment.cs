@@ -5,7 +5,9 @@ namespace OxuMen.Models;
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum AssessmentKind
 {
+    [System.ComponentModel.DataAnnotations.Display(Name = "İlkin qiymətləndirmə")]
     Initial,
+    [System.ComponentModel.DataAnnotations.Display(Name = "Təkrar qiymətləndirmə")]
     Reassessment
 }
 

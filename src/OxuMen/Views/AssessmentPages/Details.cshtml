@@ -1,7 +1,7 @@
 @model OxuMen.ViewModels.AssessmentPageViewModel
 
 @{
-    ViewData["Title"] = "Assessment Results";
+    ViewData["Title"] = "Oxu nəticəsi";
     var assessment = Model.Assessment!;
 }
 
@@ -12,7 +12,7 @@
     </div>
 }
 
-<h1>Assessment Results</h1>
+<h1>Oxu nəticəsi</h1>
 
 <p class="text-muted">
     @Model.Student.FirstName @Model.Student.LastName
@@ -20,24 +20,24 @@
 
 <div class="card mb-4">
     <div class="card-body">
-        <h2 class="h5">Assessment Information</h2>
+        <h2 class="h5">Qiymətləndirmə məlumatı</h2>
 
         <dl class="row mb-0">
-            <dt class="col-sm-4">Type</dt>
-            <dd class="col-sm-8">@assessment.Kind</dd>
+            <dt class="col-sm-4">Növ</dt>
+            <dd class="col-sm-8">@assessment.Kind.ToAz()</dd>
 
-            <dt class="col-sm-4">Text Reference</dt>
+            <dt class="col-sm-4">Mətnin adı</dt>
             <dd class="col-sm-8">@assessment.TextReference</dd>
 
-            <dt class="col-sm-4">Text Version</dt>
+            <dt class="col-sm-4">Mətnin versiyası</dt>
             <dd class="col-sm-8">@assessment.TextVersion</dd>
 
-            <dt class="col-sm-4">Assessed At (UTC)</dt>
+            <dt class="col-sm-4">Qiymətləndirmə vaxtı (UTC)</dt>
             <dd class="col-sm-8">
                 @assessment.AssessedAtUtc.ToString("yyyy-MM-dd HH:mm")
             </dd>
 
-            <dt class="col-sm-4">Recorded At (UTC)</dt>
+            <dt class="col-sm-4">Qeyd edilib (UTC)</dt>
             <dd class="col-sm-8">
                 @assessment.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")
             </dd>
@@ -48,72 +48,67 @@
 <div class="table-responsive mb-4">
     <table class="table table-bordered">
         <caption>
-            Reading measures are reported separately.
-            They do not automatically determine a support level.
+            Oxu göstəriciləri ayrı-ayrılıqda verilir. Onlar dəstək səviyyəsini avtomatik müəyyən etmir.
         </caption>
 
         <thead>
             <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">Result</th>
+                <th scope="col">Göstərici</th>
+                <th scope="col">Nəticə</th>
             </tr>
         </thead>
 
         <tbody>
             <tr>
-                <th scope="row">Total Words Read</th>
+                <th scope="row">Oxunan sözlər</th>
                 <td>@assessment.TotalWordsRead</td>
             </tr>
 
             <tr>
-                <th scope="row">Correct Words Read</th>
+                <th scope="row">Düzgün oxunan sözlər</th>
                 <td>@assessment.CorrectWordsRead</td>
             </tr>
 
             <tr>
-                <th scope="row">Duration</th>
-                <td>@assessment.DurationSeconds.ToString("0.##") seconds</td>
+                <th scope="row">Müddət</th>
+                <td>@assessment.DurationSeconds.ToString("0.##") saniyə</td>
             </tr>
 
             <tr>
-                <th scope="row">Reading Speed</th>
+                <th scope="row">Oxu sürəti</th>
                 <td>
-                    @(assessment.WordsPerMinute?.ToString("0.##") ?? "N/A")
-                    words/min
+                    @(assessment.WordsPerMinute?.ToString("0.##") ?? "—") söz/dəq
                 </td>
             </tr>
 
             <tr>
-                <th scope="row">Correct Words per Minute</th>
+                <th scope="row">Dəqiqədə düzgün sözlər</th>
                 <td>
-                    @(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "N/A")
-                    correct words/min
+                    @(assessment.CorrectWordsPerMinute?.ToString("0.##") ?? "—") düzgün söz/dəq
                 </td>
             </tr>
 
             <tr>
-                <th scope="row">Accuracy</th>
+                <th scope="row">Düzgünlük</th>
                 <td>
                     @(assessment.AccuracyPercentage.HasValue
                         ? assessment.AccuracyPercentage.Value.ToString("0.##") + "%"
-                        : "Not calculable — no words read")
+                        : "Hesablanmır — heç bir söz oxunmayıb")
                 </td>
             </tr>
 
             <tr>
-                <th scope="row">Comprehension</th>
+                <th scope="row">Anlama</th>
                 <td>
                     @if (assessment.ComprehensionTotalQuestions.HasValue)
                     {
                         <span>
-                            @assessment.ComprehensionCorrectAnswers
-                            out of
-                            @assessment.ComprehensionTotalQuestions
+                            @assessment.ComprehensionTotalQuestions sualdan @assessment.ComprehensionCorrectAnswers
                         </span>
                     }
                     else
                     {
-                        <span>Not assessed</span>
+                        <span>Yoxlanılmayıb</span>
                     }
                 </td>
             </tr>
@@ -125,7 +120,7 @@
 {
     <div class="card mb-4">
         <div class="card-body">
-            <h2 class="h5">Teacher Notes</h2>
+            <h2 class="h5">Müəllimin qeydləri</h2>
             <p class="mb-0" style="white-space: pre-wrap;">@assessment.Notes</p>
         </div>
     </div>
@@ -134,12 +129,11 @@
 <a asp-action="Index"
    asp-route-studentId="@Model.Student.Id"
    class="btn btn-primary">
-    Assessment History
-</a>
+    Nəticə tarixçəsi </a>
 
 <a asp-controller="StudentPages"
    asp-action="Details"
    asp-route-id="@Model.Student.Id"
    class="btn btn-outline-secondary">
-    Back to Student
+    Şagirdə qayıt
 </a>
